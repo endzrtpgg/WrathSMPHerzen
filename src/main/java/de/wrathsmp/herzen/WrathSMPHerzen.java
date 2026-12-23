@@ -187,8 +187,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
         int hearts = Math.max(0, redHearts.getOrDefault(player.getUniqueId(), 2));
         boolean purple = purpleOwners.contains(player.getUniqueId());
-        String left = purple ? PURPLE_GLYPH : (hearts >= 1 ? RED_GLYPH : GRAY_GLYPH);
-        String right = hearts >= 2 ? RED_GLYPH : GRAY_GLYPH;
+        String left = hearts >= 1 ? (purple ? PURPLE_GLYPH : RED_GLYPH) : GRAY_GLYPH;
+        String right = hearts >= 2 ? (purple ? PURPLE_GLYPH : RED_GLYPH) : GRAY_GLYPH;
         // Spaces are intentional: icon, space, player name, space, icon.
         team.prefix(Component.text(left + " "));
         team.suffix(Component.text(" " + right));
