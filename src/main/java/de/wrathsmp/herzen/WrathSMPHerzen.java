@@ -197,7 +197,18 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
 
     private void sendPack(Player player) {
         String url = getConfig().getString("resource-pack-url", "").trim();
-        if (!url.isEmpty()) player.setResourcePack(url);
+        if (!url.isEmpty()) {
+            // required=true: Spieler müssen das Resourcepack annehmen,
+            // andernfalls trennt Minecraft die Verbindung zum Server.
+            player.setResourcePack(
+                    url,
+                    (byte[]) null,
+                    true,
+                    Component.text("Dieses Resourcepack wird für WrathSMP benötigt.")
+            );
+        } else {
+            getLogger().warning("resource-pack-url ist leer. Das Pflicht-Resourcepack kann nicht gesendet werden.");
+        }
     }
 
     private String message(String key) {
