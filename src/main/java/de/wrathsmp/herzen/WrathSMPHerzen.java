@@ -247,8 +247,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         UUID id = target.getUniqueId();
         int current = redHearts.getOrDefault(id, getConfig().getInt("starting-red-hearts", 2));
         switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "set" -> redHearts.put(id, amount);
-            case "give" -> redHearts.put(id, current + amount);
+            case "set" -> redHearts.put(id, Math.min(2, amount));
+            case "give" -> redHearts.put(id, Math.min(2, current + amount));
             case "remove" -> redHearts.put(id, Math.max(0, current - amount));
             default -> {
                 sender.sendMessage(color("&cVerwendung: /heart <set|give|remove> <spieler> <anzahl>"));
