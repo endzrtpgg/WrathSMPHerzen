@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -106,42 +107,45 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Player killer = victim.getKiller();
         UUID victimId = victim.getUniqueId();
 
-        // Any PvP death costs the victim one red heart. A purple heart is lost on PvP death too.
-        if (killer == null || killer.getUniqueId().equals(victimId)) {
-            saveData();
-            return;
-        }
-
-        initializePlayer(killer);
-        UUID killerId = killer.getUniqueId();
-        int kills = playerKills.merge(killerId, 1, Integer::sum);
-
-        if (purpleOwners.remove(victimId)) {
-            victim.sendMessage(color(message("purple-lost")));
-            if (!purpleOwners.contains(killerId)) {
-                purpleOwners.add(killerId);
-                int killerHearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
-                redHearts.put(killerId, killerHearts);
-                killer.sendMessage(color(message("purple-stolen").replace("%player%", victim.getName())));
-                if (killerHearts == 0) permanentlyBan(killer.getName());
-            }
-        }
-
+        // Every death costs the victim one red heart.
         int victimHearts = Math.max(0, redHearts.getOrDefault(victimId, 2) - 1);
         redHearts.put(victimId, victimHearts);
 
-        if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
-            grantPurple(killer);
-        }
-        if (!purpleOwners.contains(killerId)
-                && kills > getConfig().getInt("purple-heart-kill-threshold", 1000)) {
-            grantPurple(killer);
+        if (killer != null && !killer.getUniqueId().equals(victimId)) {
+            initializePlayer(killer);
+            UUID killerId = killer.getUniqueId();
+            int kills = playerKills.merge(killerId, 1, Integer::sum);
+
+            if (purpleOwners.remove(victimId)) {
+                victim.sendMessage(color(message("purple-lost")));
+                if (!purpleOwners.contains(killerId)) {
+                    purpleOwners.add(killerId);
+                    int killerHearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
+                    redHearts.put(killerId, killerHearts);
+                    killer.sendMessage(color(message("purple-stolen").replace("%player%", victim.getName())));
+                    if (killerHearts == 0) permanentlyBan(killer.getName());
+                }
+            }
+
+            if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
+                grantPurple(killer);
+            }
+            if (!purpleOwners.contains(killerId)
+                    && kills > getConfig().getInt("purple-heart-kill-threshold", 1000)) {
+                grantPurple(killer);
+            }
+            updateDisplay(killer);
         }
 
         updateDisplay(victim);
-        updateDisplay(killer);
         if (victimHearts == 0) permanentlyBan(victim.getName());
         saveData();
+    }
+
+    @EventHandler public void onRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        // Refresh after the client has completed the respawn transition.
+        Bukkit.getScheduler().runTask(this, () -> updateDisplay(player));
     }
 
     private boolean isSpecialFriendKill(Player killer, Player victim) {
