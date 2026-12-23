@@ -120,6 +120,15 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if (killer != null && !killer.getUniqueId().equals(victimId)) {
             initializePlayer(killer);
             UUID killerId = killer.getUniqueId();
+
+            // Wer einen Spieler mit lila Herz tötet, verliert selbst ein rotes Herz.
+            if (lostPurple) {
+                int killerHearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
+                redHearts.put(killerId, killerHearts);
+                killer.sendMessage(color("&cDu hast einen Spieler mit lila Herz getötet und dadurch ein Herz verloren."));
+                if (killerHearts == 0) permanentlyBan(killer.getName());
+            }
+
             int kills = playerKills.merge(killerId, 1, Integer::sum);
 
             if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
