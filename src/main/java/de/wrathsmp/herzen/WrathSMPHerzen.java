@@ -203,8 +203,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             player.setResourcePack(
                     url,
                     (byte[]) null,
-                    true,
-                    Component.text("Dieses Resourcepack wird für WrathSMP benötigt.")
+                    Component.text("Dieses Resourcepack wird für WrathSMP benötigt."),
+                    true
             );
         } else {
             getLogger().warning("resource-pack-url ist leer. Das Pflicht-Resourcepack kann nicht gesendet werden.");
