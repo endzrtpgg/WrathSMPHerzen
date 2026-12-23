@@ -1,0 +1,23 @@
+name: WrathSMPHerzen
+version: 1.0.0
+main: de.wrathsmp.herzen.WrathSMPHerzen
+api-version: '1.21.11'
+author: WrathSMP
+description: Hearts and combat system for WrathSMP
+commands:
+  heart:
+    description: Manage red hearts
+    usage: /heart <set|give|remove> <player> [amount]
+    permission: wrathsmp.herzen.admin
+  purpleheart:
+    description: Give a player the secret purple heart
+    usage: /purpleheart give <player>
+    permission: wrathsmp.herzen.admin
+  unban:
+    description: Unban one player or everyone and reset hearts
+    usage: /unban <player|all>
+    permission: wrathsmp.herzen.admin
+permissions:
+  wrathsmp.herzen.admin:
+    description: Allows management of hearts and bans
+    default: op
