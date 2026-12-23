@@ -107,25 +107,20 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Player killer = victim.getKiller();
         UUID victimId = victim.getUniqueId();
 
-        // Every death costs the victim one red heart.
+        // A purple heart occupies one heart slot. Losing it removes that slot;
+        // it is never transferred to the killer.
+        boolean lostPurple = purpleOwners.remove(victimId);
         int victimHearts = Math.max(0, redHearts.getOrDefault(victimId, 2) - 1);
         redHearts.put(victimId, victimHearts);
+
+        if (lostPurple) {
+            victim.sendMessage(color(message("purple-lost")));
+        }
 
         if (killer != null && !killer.getUniqueId().equals(victimId)) {
             initializePlayer(killer);
             UUID killerId = killer.getUniqueId();
             int kills = playerKills.merge(killerId, 1, Integer::sum);
-
-            if (purpleOwners.remove(victimId)) {
-                victim.sendMessage(color(message("purple-lost")));
-                if (!purpleOwners.contains(killerId)) {
-                    purpleOwners.add(killerId);
-                    int killerHearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
-                    redHearts.put(killerId, killerHearts);
-                    killer.sendMessage(color(message("purple-stolen").replace("%player%", victim.getName())));
-                    if (killerHearts == 0) permanentlyBan(killer.getName());
-                }
-            }
 
             if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
                 grantPurple(killer);
@@ -193,7 +188,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         int hearts = Math.max(0, redHearts.getOrDefault(player.getUniqueId(), 2));
         boolean purple = purpleOwners.contains(player.getUniqueId());
         String left = purple ? PURPLE_GLYPH : (hearts >= 1 ? RED_GLYPH : GRAY_GLYPH);
-        String right = purple ? PURPLE_GLYPH : (hearts >= 2 ? RED_GLYPH : GRAY_GLYPH);
+        String right = hearts >= 2 ? RED_GLYPH : GRAY_GLYPH;
         // Spaces are intentional: icon, space, player name, space, icon.
         team.prefix(Component.text(left + " "));
         team.suffix(Component.text(" " + right));
