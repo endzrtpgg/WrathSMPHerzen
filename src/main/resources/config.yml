@@ -4,9 +4,8 @@ starting-red-hearts: 2
 # More than 1000 player kills unlocks the purple heart (1001st kill).
 purple-heart-kill-threshold: 1000
 
-# Optional resource-pack URL. Leave empty to disable automatic sending.
-# Host the generated resource-pack ZIP from the GitHub Actions artifact and paste its direct URL here.
-resource-pack-url: ""
+# Public direct download of this repository's resource pack ZIP.
+resource-pack-url: "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip"
 
 # Sound played when a player receives a purple heart.
 purple-heart-sound: UI_TOAST_CHALLENGE_COMPLETE
