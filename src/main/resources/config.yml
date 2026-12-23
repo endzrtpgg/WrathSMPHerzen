@@ -1,0 +1,30 @@
+# Number of red hearts every new player starts with.
+starting-red-hearts: 2
+
+# More than 1000 player kills unlocks the purple heart (1001st kill).
+purple-heart-kill-threshold: 1000
+
+# Optional resource-pack URL. Leave empty to disable automatic sending.
+# Host the generated resource-pack ZIP from the GitHub Actions artifact and paste its direct URL here.
+resource-pack-url: ""
+
+# Sound played when a player receives a purple heart.
+purple-heart-sound: UI_TOAST_CHALLENGE_COMPLETE
+
+# Friend pairs that unlock a purple heart when one kills the other.
+# Use exact Minecraft usernames. Either direction counts.
+special-friends:
+  - ["FriendOne", "FriendTwo"]
+
+messages:
+  prefix: "&8[&cWrathSMP&8] "
+  no-permission: "&cDafür hast du keine Rechte."
+  player-not-found: "&cDieser Spieler wurde noch nicht gefunden."
+  hearts-set: "&aDie roten Herzen von &e%player% &awurden auf &e%amount% &agesetzt."
+  hearts-changed: "&aDie roten Herzen von &e%player% &awurden geändert. Neuer Stand: &e%amount%"
+  banned: "&cDu hast beide roten Herzen verloren und bist permanent gebannt."
+  purple-received: "&dDu hast ein geheimes lila Herz erhalten!"
+  purple-lost: "&dDein lila Herz ist verloren gegangen."
+  purple-stolen: "&dDu hast das lila Herz von &e%player% &dgestohlen und dabei ein rotes Herz verloren."
+  unbanned: "&a%player% wurde entbannt und die Herzen wurden zurückgesetzt."
+  all-unbanned: "&aAlle Spieler wurden entbannt und ihre Herzen zurückgesetzt."
