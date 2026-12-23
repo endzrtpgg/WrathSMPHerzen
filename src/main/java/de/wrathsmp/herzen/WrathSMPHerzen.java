@@ -26,6 +26,7 @@ import java.util.*;
 public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private static final String RED_GLYPH = "\uE000";
     private static final String PURPLE_GLYPH = "\uE001";
+    private static final String GRAY_GLYPH = "\uE002";
     private final Map<UUID, Integer> redHearts = new HashMap<>();
     private final Map<UUID, Integer> playerKills = new HashMap<>();
     private final Set<UUID> purpleOwners = new HashSet<>();
@@ -105,7 +106,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Player killer = victim.getKiller();
         UUID victimId = victim.getUniqueId();
 
-        // The purple heart is lost only when another player kills its owner.
+        // Any PvP death costs the victim one red heart. A purple heart is lost on PvP death too.
         if (killer == null || killer.getUniqueId().equals(victimId)) {
             saveData();
             return;
@@ -119,15 +120,19 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             victim.sendMessage(color(message("purple-lost")));
             if (!purpleOwners.contains(killerId)) {
                 purpleOwners.add(killerId);
-                int remaining = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
-                redHearts.put(killerId, remaining);
+                int killerHearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
+                redHearts.put(killerId, killerHearts);
                 killer.sendMessage(color(message("purple-stolen").replace("%player%", victim.getName())));
-                if (remaining == 0) permanentlyBan(killer.getName());
+                if (killerHearts == 0) permanentlyBan(killer.getName());
             }
-        } else if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
-            grantPurple(killer);
         }
 
+        int victimHearts = Math.max(0, redHearts.getOrDefault(victimId, 2) - 1);
+        redHearts.put(victimId, victimHearts);
+
+        if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
+            grantPurple(killer);
+        }
         if (!purpleOwners.contains(killerId)
                 && kills > getConfig().getInt("purple-heart-kill-threshold", 1000)) {
             grantPurple(killer);
@@ -135,6 +140,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
 
         updateDisplay(victim);
         updateDisplay(killer);
+        if (victimHearts == 0) permanentlyBan(victim.getName());
         saveData();
     }
 
@@ -180,8 +186,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Team team = board.getTeam(teamName);
         if (team == null) team = board.registerNewTeam(teamName);
         if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
-        team.prefix(Component.text(RED_GLYPH));
-        team.suffix(Component.text(RED_GLYPH + (purpleOwners.contains(player.getUniqueId()) ? PURPLE_GLYPH : "")));
+        int hearts = Math.max(0, redHearts.getOrDefault(player.getUniqueId(), 2));
+        boolean purple = purpleOwners.contains(player.getUniqueId());
+        String left = purple ? PURPLE_GLYPH : (hearts >= 1 ? RED_GLYPH : GRAY_GLYPH);
+        String right = purple ? PURPLE_GLYPH : (hearts >= 2 ? RED_GLYPH : GRAY_GLYPH);
+        // Spaces are intentional: icon, space, player name, space, icon.
+        team.prefix(Component.text(left + " "));
+        team.suffix(Component.text(" " + right));
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS);
     }
 

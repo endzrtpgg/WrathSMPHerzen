@@ -13,6 +13,13 @@
       "ascent": 7,
       "height": 7,
       "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:font/gray_heart.png",
+      "ascent": 7,
+      "height": 7,
+      "chars": ["\uE002"]
     }
   ]
 }
