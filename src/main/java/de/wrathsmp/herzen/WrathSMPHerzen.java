@@ -5,12 +5,10 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.BanList;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,8 +33,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private File dataFile;
     private YamlConfiguration data;
 
-    @Override
-    public void onEnable() {
+    @Override public void onEnable() {
         saveDefaultConfig();
         loadData();
         getServer().getPluginManager().registerEvents(this, this);
@@ -48,26 +45,23 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         getLogger().info("WrathSMPHerzen wurde aktiviert.");
     }
 
-    @Override
-    public void onDisable() {
-        saveData();
-    }
+    @Override public void onDisable() { saveData(); }
 
     private void loadData() {
         if (!getDataFolder().exists()) getDataFolder().mkdirs();
         dataFile = new File(getDataFolder(), "players.yml");
         data = YamlConfiguration.loadConfiguration(dataFile);
-        ConfigurationSection section = data.getConfigurationSection("players");
+        var section = data.getConfigurationSection("players");
         if (section == null) return;
         for (String key : section.getKeys(false)) {
             try {
-                UUID uuid = UUID.fromString(key);
-                redHearts.put(uuid, section.getInt(key + ".red", getConfig().getInt("starting-red-hearts", 2)));
-                playerKills.put(uuid, section.getInt(key + ".kills", 0));
-                if (section.getBoolean(key + ".purple", false)) purpleOwners.add(uuid);
-                String name = section.getString(key + ".name");
-                if (name != null) lastNames.put(uuid, name);
-            } catch (IllegalArgumentException ignored) {
+                UUID id = UUID.fromString(key);
+                redHearts.put(id, data.getInt("players." + key + ".red", 2));
+                playerKills.put(id, data.getInt("players." + key + ".kills", 0));
+                if (data.getBoolean("players." + key + ".purple", false)) purpleOwners.add(id);
+                String name = data.getString("players." + key + ".name");
+                if (name != null) lastNames.put(id, name);
+            } catch (IllegalArgumentException ex) {
                 getLogger().warning("Ungültige UUID in players.yml: " + key);
             }
         }
@@ -76,67 +70,66 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private void saveData() {
         if (data == null) return;
         data.set("players", null);
-        Set<UUID> all = new HashSet<>();
-        all.addAll(redHearts.keySet());
-        all.addAll(playerKills.keySet());
-        all.addAll(purpleOwners);
-        for (UUID uuid : all) {
-            String path = "players." + uuid;
-            data.set(path + ".red", redHearts.getOrDefault(uuid, getConfig().getInt("starting-red-hearts", 2)));
-            data.set(path + ".kills", playerKills.getOrDefault(uuid, 0));
-            data.set(path + ".purple", purpleOwners.contains(uuid));
-            if (lastNames.containsKey(uuid)) data.set(path + ".name", lastNames.get(uuid));
+        Set<UUID> ids = new HashSet<>();
+        ids.addAll(redHearts.keySet());
+        ids.addAll(playerKills.keySet());
+        ids.addAll(purpleOwners);
+        for (UUID id : ids) {
+            String path = "players." + id;
+            data.set(path + ".red", redHearts.getOrDefault(id, getConfig().getInt("starting-red-hearts", 2)));
+            data.set(path + ".kills", playerKills.getOrDefault(id, 0));
+            data.set(path + ".purple", purpleOwners.contains(id));
+            if (lastNames.containsKey(id)) data.set(path + ".name", lastNames.get(id));
         }
         try { data.save(dataFile); }
-        catch (IOException ex) { getLogger().severe("Spielerdaten konnten nicht gespeichert werden: " + ex.getMessage()); }
+        catch (IOException ex) { getLogger().severe("Speichern fehlgeschlagen: " + ex.getMessage()); }
     }
 
     private void initializePlayer(Player player) {
-        redHearts.putIfAbsent(player.getUniqueId(), getConfig().getInt("starting-red-hearts", 2));
-        playerKills.putIfAbsent(player.getUniqueId(), 0);
-        lastNames.put(player.getUniqueId(), player.getName());
-        saveData();
+        UUID id = player.getUniqueId();
+        redHearts.putIfAbsent(id, getConfig().getInt("starting-red-hearts", 2));
+        playerKills.putIfAbsent(id, 0);
+        lastNames.put(id, player.getName());
     }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
+    @EventHandler public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         initializePlayer(player);
         updateDisplay(player);
         sendPack(player);
+        saveData();
     }
 
-    @EventHandler
-    public void onPlayerDeath(PlayerDeathEvent event) {
+    @EventHandler public void onPlayerDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
         UUID victimId = victim.getUniqueId();
+
+        // The purple heart is lost only when another player kills its owner.
         if (killer == null || killer.getUniqueId().equals(victimId)) {
-            if (purpleOwners.remove(victimId)) victim.sendMessage(color(message("purple-lost")));
-            updateDisplay(victim);
             saveData();
             return;
         }
 
-        UUID killerId = killer.getUniqueId();
         initializePlayer(killer);
+        UUID killerId = killer.getUniqueId();
         int kills = playerKills.merge(killerId, 1, Integer::sum);
 
-        if (purpleOwners.contains(victimId)) {
-            purpleOwners.remove(victimId);
+        if (purpleOwners.remove(victimId)) {
             victim.sendMessage(color(message("purple-lost")));
             if (!purpleOwners.contains(killerId)) {
                 purpleOwners.add(killerId);
-                int hearts = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
-                redHearts.put(killerId, hearts);
+                int remaining = Math.max(0, redHearts.getOrDefault(killerId, 2) - 1);
+                redHearts.put(killerId, remaining);
                 killer.sendMessage(color(message("purple-stolen").replace("%player%", victim.getName())));
-                if (hearts <= 0) permanentlyBan(killer);
+                if (remaining == 0) permanentlyBan(killer.getName());
             }
         } else if (!purpleOwners.contains(killerId) && isSpecialFriendKill(killer, victim)) {
             grantPurple(killer);
         }
 
-        if (!purpleOwners.contains(killerId) && kills > getConfig().getInt("purple-heart-kill-threshold", 1000)) {
+        if (!purpleOwners.contains(killerId)
+                && kills > getConfig().getInt("purple-heart-kill-threshold", 1000)) {
             grantPurple(killer);
         }
 
@@ -146,21 +139,14 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private boolean isSpecialFriendKill(Player killer, Player victim) {
-        for (List<?> pair : getConfig().getMapList("special-friends").stream()
-                .map(map -> (List<?>) map.get("players")).filter(Objects::nonNull).toList()) {
-            if (pair.size() >= 2) {
-                String a = String.valueOf(pair.get(0));
-                String b = String.valueOf(pair.get(1));
-                if ((a.equalsIgnoreCase(killer.getName()) && b.equalsIgnoreCase(victim.getName()))
-                        || (b.equalsIgnoreCase(killer.getName()) && a.equalsIgnoreCase(victim.getName()))) return true;
-            }
-        }
         for (Object raw : getConfig().getList("special-friends", List.of())) {
             if (raw instanceof List<?> pair && pair.size() >= 2) {
-                String a = String.valueOf(pair.get(0));
-                String b = String.valueOf(pair.get(1));
-                if ((a.equalsIgnoreCase(killer.getName()) && b.equalsIgnoreCase(victim.getName()))
-                        || (b.equalsIgnoreCase(killer.getName()) && a.equalsIgnoreCase(victim.getName()))) return true;
+                String first = String.valueOf(pair.get(0));
+                String second = String.valueOf(pair.get(1));
+                if ((first.equalsIgnoreCase(killer.getName()) && second.equalsIgnoreCase(victim.getName()))
+                        || (second.equalsIgnoreCase(killer.getName()) && first.equalsIgnoreCase(victim.getName()))) {
+                    return true;
+                }
             }
         }
         return false;
@@ -168,19 +154,24 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
 
     private void grantPurple(Player player) {
         if (!purpleOwners.add(player.getUniqueId())) return;
-        String soundName = getConfig().getString("purple-heart-sound", "UI_TOAST_CHALLENGE_COMPLETE");
-        try { player.playSound(player.getLocation(), Sound.valueOf(soundName.toUpperCase(Locale.ROOT)), 1.0f, 1.0f); }
-        catch (IllegalArgumentException ex) { player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f); }
+        String sound = getConfig().getString("purple-heart-sound", "UI_TOAST_CHALLENGE_COMPLETE");
+        try {
+            player.playSound(player.getLocation(), Sound.valueOf(sound.toUpperCase(Locale.ROOT)), 1f, 1f);
+        } catch (IllegalArgumentException ex) {
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+        }
         player.sendMessage(color(message("purple-received")));
         updateDisplay(player);
         saveData();
     }
 
-    private void permanentlyBan(Player player) {
-        Bukkit.getBanList(BanList.Type.NAME).addBan(player.getName(),
-                "Du hast beide roten Herzen verloren.", null, "WrathSMPHerzen");
-        player.kick(Component.text("Du hast beide roten Herzen verloren. Permanent gebannt.", NamedTextColor.RED));
-        getLogger().info(player.getName() + " wurde permanent gebannt (0 rote Herzen).");
+    private void permanentlyBan(String playerName) {
+        Bukkit.getBanList(BanList.Type.NAME).addBan(
+                playerName, "Du hast beide roten Herzen verloren.", null, "WrathSMPHerzen");
+        Player online = Bukkit.getPlayerExact(playerName);
+        if (online != null) online.kick(Component.text(
+                "Du hast beide roten Herzen verloren. Permanent gebannt.", NamedTextColor.RED));
+        getLogger().info(playerName + " wurde permanent gebannt (0 rote Herzen).");
     }
 
     private void updateDisplay(Player player) {
@@ -188,13 +179,9 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         String teamName = "wsh_" + player.getUniqueId().toString().replace("-", "").substring(0, 12);
         Team team = board.getTeam(teamName);
         if (team == null) team = board.registerNewTeam(teamName);
-        if (!team.hasEntry(player.getName())) {
-            for (String entry : new HashSet<>(team.getEntries())) team.removeEntry(entry);
-            team.addEntry(player.getName());
-        }
+        if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
         team.prefix(Component.text(RED_GLYPH));
-        String suffix = RED_GLYPH + (purpleOwners.contains(player.getUniqueId()) ? PURPLE_GLYPH : "");
-        team.suffix(Component.text(suffix));
+        team.suffix(Component.text(RED_GLYPH + (purpleOwners.contains(player.getUniqueId()) ? PURPLE_GLYPH : "")));
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS);
     }
 
@@ -203,7 +190,10 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if (!url.isEmpty()) player.setResourcePack(url);
     }
 
-    private String message(String key) { return getConfig().getString("messages." + key, "&c" + key); }
+    private String message(String key) {
+        return getConfig().getString("messages." + key, "&c" + key);
+    }
+
     private Component color(String text) {
         return LegacyComponentSerializer.legacyAmpersand().deserialize(
                 getConfig().getString("messages.prefix", "&8[&cWrathSMP&8] ") + text);
@@ -215,8 +205,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         return false;
     }
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!hasPermission(sender)) return true;
         switch (command.getName().toLowerCase(Locale.ROOT)) {
             case "heart" -> handleHeart(sender, args);
@@ -228,59 +217,86 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void handleHeart(CommandSender sender, String[] args) {
-        if (args.length < 3) { sender.sendMessage(color("&cVerwendung: /heart <set|give|remove> <spieler> <anzahl>")); return; }
+        if (args.length != 3) {
+            sender.sendMessage(color("&cVerwendung: /heart <set|give|remove> <spieler> <anzahl>"));
+            return;
+        }
         OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-        if (!target.hasPlayedBefore() && !target.isOnline()) { sender.sendMessage(color(message("player-not-found"))); return; }
+        if (!target.hasPlayedBefore() && !target.isOnline()) {
+            sender.sendMessage(color(message("player-not-found")));
+            return;
+        }
         int amount;
-        try { amount = Integer.parseInt(args[2]); if (amount < 0) throw new NumberFormatException(); }
-        catch (NumberFormatException ex) { sender.sendMessage(color("&cDie Anzahl muss eine positive Zahl oder 0 sein.")); return; }
+        try {
+            amount = Integer.parseInt(args[2]);
+            if (amount < 0) throw new NumberFormatException();
+        } catch (NumberFormatException ex) {
+            sender.sendMessage(color("&cDie Anzahl muss 0 oder größer sein."));
+            return;
+        }
         UUID id = target.getUniqueId();
         int current = redHearts.getOrDefault(id, getConfig().getInt("starting-red-hearts", 2));
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "set" -> redHearts.put(id, amount);
             case "give" -> redHearts.put(id, current + amount);
             case "remove" -> redHearts.put(id, Math.max(0, current - amount));
-            default -> { sender.sendMessage(color("&cVerwendung: /heart <set|give|remove> <spieler> <anzahl>")); return; }
+            default -> {
+                sender.sendMessage(color("&cVerwendung: /heart <set|give|remove> <spieler> <anzahl>"));
+                return;
+            }
         }
         String name = target.getName() == null ? args[1] : target.getName();
         lastNames.put(id, name);
-        if (redHearts.get(id) <= 0 && target.isOnline()) permanentlyBan(target.getPlayer());
+        if (redHearts.get(id) == 0) permanentlyBan(name);
         if (target.isOnline()) updateDisplay(target.getPlayer());
         saveData();
-        sender.sendMessage(color(message("hearts-changed").replace("%player%", name).replace("%amount%", String.valueOf(redHearts.get(id)))));
+        sender.sendMessage(color(message("hearts-changed").replace("%player%", name)
+                .replace("%amount%", String.valueOf(redHearts.get(id)))));
     }
 
     private void handlePurple(CommandSender sender, String[] args) {
         if (args.length != 2 || !args[0].equalsIgnoreCase("give")) {
-            sender.sendMessage(color("&cVerwendung: /purpleheart give <spieler>")); return;
+            sender.sendMessage(color("&cVerwendung: /purpleheart give <spieler>"));
+            return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
-        if (target == null) { sender.sendMessage(color(message("player-not-found"))); return; }
+        if (target == null) {
+            sender.sendMessage(color(message("player-not-found")));
+            return;
+        }
         grantPurple(target);
     }
 
+    private void resetPlayer(OfflinePlayer player) {
+        UUID id = player.getUniqueId();
+        redHearts.put(id, getConfig().getInt("starting-red-hearts", 2));
+        playerKills.putIfAbsent(id, 0);
+        purpleOwners.remove(id);
+        if (player.getName() != null) lastNames.put(id, player.getName());
+        if (player.isOnline()) updateDisplay(player.getPlayer());
+    }
+
     private void handleUnban(CommandSender sender, String[] args) {
-        if (args.length != 1) { sender.sendMessage(color("&cVerwendung: /unban <spieler|all>")); return; }
-        if (args[0].equalsIgnoreCase("all")) {
-            for (String name : new HashSet<>(Bukkit.getBanList(BanList.Type.NAME).getBanEntries().stream()
-                    .map(entry -> entry.getTarget()).toList())) {
-                Bukkit.getBanList(BanList.Type.NAME).pardon(name);
-                OfflinePlayer player = Bukkit.getOfflinePlayer(name);
-                redHearts.put(player.getUniqueId(), getConfig().getInt("starting-red-hearts", 2));
-                playerKills.putIfAbsent(player.getUniqueId(), 0);
-                purpleOwners.remove(player.getUniqueId());
-            }
-            saveData();
-            sender.sendMessage(color(message("all-unbanned")));
+        if (args.length != 1) {
+            sender.sendMessage(color("&cVerwendung: /unban <spieler|all>"));
             return;
         }
-        Bukkit.getBanList(BanList.Type.NAME).pardon(args[0]);
-        OfflinePlayer player = Bukkit.getOfflinePlayer(args[0]);
-        redHearts.put(player.getUniqueId(), getConfig().getInt("starting-red-hearts", 2));
-        playerKills.putIfAbsent(player.getUniqueId(), 0);
-        purpleOwners.remove(player.getUniqueId());
-        if (player.isOnline()) updateDisplay(player.getPlayer());
+        if (args[0].equalsIgnoreCase("all")) {
+            for (var entry : new ArrayList<>(Bukkit.getBanList(BanList.Type.NAME).getBanEntries())) {
+                Bukkit.getBanList(BanList.Type.NAME).pardon(entry.getTarget());
+            }
+            Set<UUID> known = new HashSet<>();
+            known.addAll(redHearts.keySet());
+            known.addAll(playerKills.keySet());
+            known.addAll(purpleOwners);
+            for (UUID id : known) resetPlayer(Bukkit.getOfflinePlayer(id));
+            for (Player online : Bukkit.getOnlinePlayers()) resetPlayer(online);
+            sender.sendMessage(color(message("all-unbanned")));
+        } else {
+            Bukkit.getBanList(BanList.Type.NAME).pardon(args[0]);
+            resetPlayer(Bukkit.getOfflinePlayer(args[0]));
+            sender.sendMessage(color(message("unbanned").replace("%player%", args[0])));
+        }
         saveData();
-        sender.sendMessage(color(message("unbanned").replace("%player%", args[0])));
     }
 }
