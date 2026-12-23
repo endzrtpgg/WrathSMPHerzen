@@ -24,11 +24,11 @@ All commands require `wrathsmp.herzen.admin` (OP by default).
 ## Install
 1. Download the `WrathSMPHerzen` artifact from the latest successful GitHub Actions run.
 2. Put `WrathSMPHerzen.jar` in the Paper server's `plugins` folder.
-3. Start the server and edit `plugins/WrathSMPHerzen/config.yml`.
-4. Configure `special-friends` using pairs of Minecraft usernames, then restart.
+3. Start the server. The plugin sends the bundled heart resource pack automatically.
+4. Edit `plugins/WrathSMPHerzen/config.yml` and replace the example names under `special-friends` with the actual Minecraft usernames, then restart.
 
 ## Custom heart resource pack
-The resource-pack source is in `resource-pack/`. The GitHub Actions build creates a separate ZIP artifact. Host that ZIP at a direct HTTPS URL and set `resource-pack-url` in the plugin config so the server can send it to players. Without the pack, custom heart glyphs show as missing-character boxes.
+The pack source is in `resource-pack/`; the ready-to-use ZIP is `WrathSMPHerzen-ResourcePack.zip`. Its public raw GitHub URL is already configured in the default config. If you fork or move the repository, update `resource-pack-url` to the new direct HTTPS ZIP URL.
 
 The hearts are rendered using the scoreboard team prefix/suffix. This can conflict with other plugins that also manage scoreboard teams.
 
