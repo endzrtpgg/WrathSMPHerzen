@@ -141,11 +141,11 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if (killer!=null && !killer.equals(victim)) {
             initialize(killer);
             kills.merge(killer.getUniqueId(),1,Integer::sum);
-            // Greed's third power: a player kill costs Greed one of their own normal hearts.
-            if (symbols.get(killer.getUniqueId())==Sin.GREED) {
+            // Greed's curse: whoever kills a player carrying the Greed heart loses one normal heart.
+            if (sinHearts.get(victim.getUniqueId())==Sin.GREED) {
                 int n=Math.max(0,hearts.getOrDefault(killer.getUniqueId(),2)-1);
                 hearts.put(killer.getUniqueId(),n);
-                killer.sendMessage(msg("&6Gier fordert ihren Preis: Du hast durch den Kill ein Herz verloren. Verbleibend: "+n));
+                killer.sendMessage(msg("&6Der Fluch der Gier trifft dich: Du hast ein Herz verloren. Verbleibend: "+n));
                 if(n==0) permanentlyBan(killer.getName());
                 pulse(killer,Sin.GREED);
             }
