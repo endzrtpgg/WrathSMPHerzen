@@ -1,8 +1,10 @@
 # Normal heart slots each player starts with.
 starting-hearts: 2
 
-# The resource pack is sent automatically by the plugin.
-# No separate resource-pack upload or server installation is needed.
+# Automatically send the custom resource pack to players when they join.
+# true = send the pack; false = do not send the pack.
+resource-pack:
+  enabled: true
 
 # Cooldown applied individually to each of the three active abilities.
 abilities:
