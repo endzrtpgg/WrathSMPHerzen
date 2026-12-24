@@ -571,7 +571,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void pulse(Player p,Sin sin) {
-        p.getWorld().spawnParticle(sin.particle,p.getLocation().add(0,1,0),35,.5,.7,.5,.04);
+        spawnSinParticle(p.getWorld(), sin, p.getLocation().add(0,1,0), 35, .5, .7, .5);
         p.getWorld().playSound(p.getLocation(),sin.sound,1f,1f);
     }
 
