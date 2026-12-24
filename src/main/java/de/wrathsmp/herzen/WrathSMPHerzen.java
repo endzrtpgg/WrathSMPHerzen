@@ -296,8 +296,19 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private ItemStack createBundle(Sin sin) {
         ItemStack item=new ItemStack(sin.item); ItemMeta meta=item.getItemMeta();
         meta.displayName(Component.text(sin.english+" Bundle",sin.chatColor));
-        meta.lore(List.of(Component.text("Zeichen für "+sin.german,NamedTextColor.GRAY),
-                Component.text("Benötigt das passende Sündenherz.",NamedTextColor.DARK_GRAY)));
+        List<Component> lore = new ArrayList<>();
+        lore.add(Component.text("Zeichen für " + sin.german, NamedTextColor.GRAY));
+        lore.add(Component.text("Rechtsklick: Symbol werden (mit passendem Herz)", NamedTextColor.YELLOW));
+        lore.add(Component.text("Als Symbol – Fähigkeiten:", NamedTextColor.GOLD));
+        lore.add(Component.text("Rechtsklick: Fähigkeit I", NamedTextColor.WHITE));
+        lore.add(Component.text("Linksklick: Fähigkeit II", NamedTextColor.WHITE));
+        lore.add(Component.text("Shift + Rechtsklick: Fähigkeit III", NamedTextColor.WHITE));
+        lore.add(Component.text("Nur mit diesem Bundle in der Haupthand.", NamedTextColor.RED));
+        lore.add(Component.text("Cooldown je Fähigkeit: " + getConfig().getInt("abilities.cooldown-seconds", 30) + " Sekunden", NamedTextColor.GRAY));
+        lore.add(Component.text("I. " + abilityDescription(sin, 1), NamedTextColor.GRAY));
+        lore.add(Component.text("II. " + abilityDescription(sin, 2), NamedTextColor.GRAY));
+        lore.add(Component.text("III. " + abilityDescription(sin, 3), NamedTextColor.GRAY));
+        meta.lore(lore);
         meta.getPersistentDataContainer().set(bundleKey,PersistentDataType.STRING,sin.name());
         item.setItemMeta(meta); return item;
     }
@@ -318,8 +329,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         }
         symbols.put(p.getUniqueId(),bundle);
         item.setAmount(item.getAmount()-1);
-        p.sendMessage(msg("&dDu bist zum Symbol von "+bundle.english+" aufgestiegen! Die Fähigkeiten sind jetzt freigeschaltet."));
-        pulse(p,bundle); saveData();
+        p.sendMessage(msg("&dDu bist zum Symbol von "+bundle.english+" aufgestiegen! Halte dein Bundle in der Haupthand für Fähigkeiten."));
+        playAscension(p, bundle); saveData();
     }
 
     @EventHandler public void onInteract(PlayerInteractEvent e) {
@@ -334,6 +345,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         }
         Sin sin=symbols.get(p.getUniqueId());
         if(sin==null) return;
+        ItemStack mainHand = p.getInventory().getItemInMainHand();
+        if (!isMatchingSymbolBundle(mainHand, sin)) return;
         if(e.getAction().isRightClick()) {
             e.setCancelled(true);
             if(p.isSneaking()) useAbility(p,sin,3); else useAbility(p,sin,1);
@@ -347,6 +360,12 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         long now=System.currentTimeMillis(), until=cooldowns.getOrDefault(key,0L);
         if(now<until) { p.sendActionBar(Component.text("Abklingzeit: "+((until-now+999)/1000)+"s",NamedTextColor.RED)); return; }
         int cd=getConfig().getInt("abilities.cooldown-seconds",30);
+        ItemStack held = p.getInventory().getItemInMainHand();
+        if (!isMatchingSymbolBundle(held, sin)) {
+            p.sendActionBar(Component.text("Halte dein " + sin.english + "-Bundle in der Haupthand!", NamedTextColor.RED));
+            return;
+        }
+        // Only start cooldown after a successful activation attempt.
         cooldowns.put(key,now+cd*1000L);
         pulse(p,sin);
         switch(sin) {
@@ -451,6 +470,77 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void noTarget(Player p) { p.sendMessage(msg("&cKein passendes Ziel in Reichweite.")); }
+
+    private boolean isMatchingSymbolBundle(ItemStack item, Sin sin) {
+        if (item == null || !item.hasItemMeta()) return false;
+        String raw = item.getItemMeta().getPersistentDataContainer().get(bundleKey, PersistentDataType.STRING);
+        return raw != null && Sin.parse(raw) == sin;
+    }
+
+    private String abilityDescription(Sin sin, int slot) {
+        return switch (sin) {
+            case WRATH -> switch (slot) {
+                case 1 -> "Tauscht Position mit anvisiertem Spieler/Projektil (16 Blöcke).";
+                case 2 -> "Verschwindet kurz; andere Spieler in 10 Blöcken werden geblendet.";
+                default -> "Stärke II für 8 Sekunden.";
+            };
+            case GLUTTONY -> switch (slot) {
+                case 1 -> "Regeneration II für 8 Sekunden.";
+                case 2 -> "Heilt 2 Herzen und gibt Resistenz II für 5 Sekunden.";
+                default -> "Stärke I und Eile II für 6 Sekunden.";
+            };
+            case GREED -> switch (slot) {
+                case 1 -> "Markiert den anvisierten Gegner und schwächt ihn.";
+                case 2 -> "Resistenz II für 8 Sekunden und Stärke I kurzzeitig.";
+                default -> "Absorption II und Tempo II.";
+            };
+            case ENVY -> switch (slot) {
+                case 1 -> "Kopiert einen positiven Effekt des anvisierten Gegners.";
+                case 2 -> "Unsichtbarkeit und Tempo II für 4 Sekunden.";
+                default -> "Markiert und verlangsamt den anvisierten Gegner.";
+            };
+            case PRIDE -> switch (slot) {
+                case 1 -> "Resistenz II für 10 Sekunden.";
+                case 2 -> "Verlangsamt Gegner im Umkreis von 6 Blöcken.";
+                default -> "Stärke III für 5 Sekunden.";
+            };
+            case LUST -> switch (slot) {
+                case 1 -> "Zieht den anvisierten Gegner zu dir.";
+                case 2 -> "Verlangsamt Gegner im Umkreis von 6 Blöcken.";
+                default -> "Tempo III und Stärke I.";
+            };
+            case SLOTH -> switch (slot) {
+                case 1 -> "Verlangsamt Gegner im Umkreis von 7 Blöcken stark.";
+                case 2 -> "Regeneration II und Resistenz II für 8 Sekunden.";
+                default -> "Hält einen anvisierten Gegner kurz stark auf.";
+            };
+        };
+    }
+
+    private void playAscension(Player p, Sin sin) {
+        Location center = p.getLocation().clone().add(0, 0.1, 0);
+        World world = p.getWorld();
+        world.playSound(center, Sound.ITEM_TOTEM_USE, 1.4f, 0.8f + (float)(sin.ordinal() * 0.08));
+        world.playSound(center, sin.sound, 1.2f, 0.75f);
+        world.spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 1, 0), 180, 0.65, 1.0, 0.65, 0.22);
+        world.spawnParticle(sin.particle, center.clone().add(0, 1, 0), 120, 0.8, 1.0, 0.8, 0.12);
+        p.getWorld().strikeLightningEffect(center); // visual-only flash; no damage
+        for (int tick = 0; tick <= 40; tick += 2) {
+            final int t = tick;
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (!p.isOnline()) return;
+                Location c = p.getLocation().clone().add(0, 1, 0);
+                double radius = 0.7 + (t / 40.0) * 2.8;
+                for (int i = 0; i < 48; i++) {
+                    double angle = (Math.PI * 2 * i / 48.0) + t * 0.08;
+                    double y = Math.sin(angle * 2 + t * 0.05) * 1.1;
+                    Location point = c.clone().add(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+                    world.spawnParticle(sin.particle, point, 2, 0.04, 0.04, 0.04, 0.01);
+                }
+                world.spawnParticle(Particle.TOTEM_OF_UNDYING, c, 18, radius * 0.35, 0.8, radius * 0.35, 0.08);
+            }, tick);
+        }
+    }
 
     private void pulse(Player p,Sin sin) {
         p.getWorld().spawnParticle(sin.particle,p.getLocation().add(0,1,0),35,.5,.7,.5,.04);
