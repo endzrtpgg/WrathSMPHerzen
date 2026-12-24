@@ -167,9 +167,23 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if(team==null) team=board.registerNewTeam(teamName);
         if(!team.hasEntry(p.getName())) team.addEntry(p.getName());
         int n=Math.max(0,hearts.getOrDefault(p.getUniqueId(),2));
-        team.prefix(Component.text((n>=1?RED_GLYPH:GRAY_GLYPH)+" "));
-        team.suffix(Component.text(" "+(n>=2?RED_GLYPH:GRAY_GLYPH)));
+        Sin sin=sinHearts.get(p.getUniqueId());
+        String filled=sin==null?RED_GLYPH:sinGlyph(sin);
+        team.prefix(Component.text((n>=1?filled:GRAY_GLYPH)+" "));
+        team.suffix(Component.text(" "+(n>=2?filled:GRAY_GLYPH)));
         team.setOption(Team.Option.NAME_TAG_VISIBILITY,Team.OptionStatus.ALWAYS);
+    }
+
+    private String sinGlyph(Sin sin) {
+        return switch(sin) {
+            case WRATH -> "\\uE010";
+            case GLUTTONY -> "\\uE011";
+            case GREED -> "\\uE012";
+            case ENVY -> "\\uE013";
+            case PRIDE -> "\\uE014";
+            case LUST -> "\\uE015";
+            case SLOTH -> "\\uE016";
+        };
     }
 
     private void sendPack(Player p) {
@@ -229,6 +243,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if(a[0].equalsIgnoreCase("remove")) { sinHearts.remove(id); symbols.remove(id); }
         else { sinHearts.put(id,sin); symbols.remove(id); }
         if(t.getName()!=null) lastNames.put(id,t.getName());
+        if(t.isOnline()) updateDisplay(t.getPlayer());
         saveData(); s.sendMessage(msg("&aSündenherz für &e"+a[1]+"&a: "+(a[0].equalsIgnoreCase("remove")?"entfernt":sin.english)));
     }
 
