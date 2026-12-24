@@ -176,13 +176,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
 
     private String sinGlyph(Sin sin) {
         return switch(sin) {
-            case WRATH -> "\\uE010";
-            case GLUTTONY -> "\\uE011";
-            case GREED -> "\\uE012";
-            case ENVY -> "\\uE013";
-            case PRIDE -> "\\uE014";
-            case LUST -> "\\uE015";
-            case SLOTH -> "\\uE016";
+            case WRATH -> "\uE010";
+            case GLUTTONY -> "\uE011";
+            case GREED -> "\uE012";
+            case ENVY -> "\uE013";
+            case PRIDE -> "\uE014";
+            case LUST -> "\uE015";
+            case SLOTH -> "\uE016";
         };
     }
 
