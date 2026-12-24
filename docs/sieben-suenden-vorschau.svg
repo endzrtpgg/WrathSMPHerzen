@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760">
+<rect width="1000" height="760" fill="#17131f"/>
+<text x="500" y="58" fill="#ffffff" font-family="monospace" font-size="30" text-anchor="middle" font-weight="bold">DIE SIEBEN SUENDEN</text>
+<text x="500" y="92" fill="#aaa3b5" font-family="monospace" font-size="15" text-anchor="middle">NAME  →  MINECRAFT BUNDLE  →  SUENDENHERZ</text>
+<g>
+<rect x="28" y="125" width="944" height="76" rx="8" fill="#24202d" stroke="#a020dc" stroke-width="2"/>
+<text x="55" y="170" fill="#a020dc" font-family="monospace" font-size="24" font-weight="bold">WRATH</text>
+<path d="M275 163 h38 m-10 -10 l10 10 -10 10" stroke="#a020dc" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 148 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#a020dc" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 142 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 163 h38 m-10 -10 l10 10 -10 10" stroke="#a020dc" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 156 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#a020dc" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="157" fill="#ffffff" font-family="monospace" font-size="17">Bundle des Zorns</text>
+<text x="650" y="180" fill="#bcb5c8" font-family="monospace" font-size="14">Lila Herz · Flammen-Shading</text>
+</g><g>
+<rect x="28" y="213" width="944" height="76" rx="8" fill="#24202d" stroke="#ef741d" stroke-width="2"/>
+<text x="55" y="258" fill="#ef741d" font-family="monospace" font-size="24" font-weight="bold">GLUTTONY</text>
+<path d="M275 251 h38 m-10 -10 l10 10 -10 10" stroke="#ef741d" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 236 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#ef741d" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 230 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 251 h38 m-10 -10 l10 10 -10 10" stroke="#ef741d" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 244 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#ef741d" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="245" fill="#ffffff" font-family="monospace" font-size="17">Bundle des Hungers</text>
+<text x="650" y="268" fill="#bcb5c8" font-family="monospace" font-size="14">Oranges Herz</text>
+</g><g>
+<rect x="28" y="301" width="944" height="76" rx="8" fill="#24202d" stroke="#f5c400" stroke-width="2"/>
+<text x="55" y="346" fill="#f5c400" font-family="monospace" font-size="24" font-weight="bold">GREED</text>
+<path d="M275 339 h38 m-10 -10 l10 10 -10 10" stroke="#f5c400" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 324 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#f5c400" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 318 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 339 h38 m-10 -10 l10 10 -10 10" stroke="#f5c400" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 332 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#f5c400" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="333" fill="#ffffff" font-family="monospace" font-size="17">Bundle der Gier</text>
+<text x="650" y="356" fill="#bcb5c8" font-family="monospace" font-size="14">Goldenes Herz</text>
+</g><g>
+<rect x="28" y="389" width="944" height="76" rx="8" fill="#24202d" stroke="#27d63a" stroke-width="2"/>
+<text x="55" y="434" fill="#27d63a" font-family="monospace" font-size="24" font-weight="bold">ENVY</text>
+<path d="M275 427 h38 m-10 -10 l10 10 -10 10" stroke="#27d63a" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 412 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#27d63a" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 406 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 427 h38 m-10 -10 l10 10 -10 10" stroke="#27d63a" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 420 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#27d63a" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="421" fill="#ffffff" font-family="monospace" font-size="17">Bundle des Neids</text>
+<text x="650" y="444" fill="#bcb5c8" font-family="monospace" font-size="14">Gruenes Herz</text>
+</g><g>
+<rect x="28" y="477" width="944" height="76" rx="8" fill="#24202d" stroke="#dce4ef" stroke-width="2"/>
+<text x="55" y="522" fill="#dce4ef" font-family="monospace" font-size="24" font-weight="bold">PRIDE</text>
+<path d="M275 515 h38 m-10 -10 l10 10 -10 10" stroke="#dce4ef" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 500 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#dce4ef" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 494 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 515 h38 m-10 -10 l10 10 -10 10" stroke="#dce4ef" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 508 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#dce4ef" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="509" fill="#ffffff" font-family="monospace" font-size="17">Bundle des Hochmuts</text>
+<text x="650" y="532" fill="#bcb5c8" font-family="monospace" font-size="14">Silbernes Herz</text>
+</g><g>
+<rect x="28" y="565" width="944" height="76" rx="8" fill="#24202d" stroke="#ff1493" stroke-width="2"/>
+<text x="55" y="610" fill="#ff1493" font-family="monospace" font-size="24" font-weight="bold">LUST</text>
+<path d="M275 603 h38 m-10 -10 l10 10 -10 10" stroke="#ff1493" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 588 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#ff1493" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 582 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 603 h38 m-10 -10 l10 10 -10 10" stroke="#ff1493" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 596 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#ff1493" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="597" fill="#ffffff" font-family="monospace" font-size="17">Bundle der Verfuehrung</text>
+<text x="650" y="620" fill="#bcb5c8" font-family="monospace" font-size="14">Knallpinkes Herz</text>
+</g><g>
+<rect x="28" y="653" width="944" height="76" rx="8" fill="#24202d" stroke="#777780" stroke-width="2"/>
+<text x="55" y="698" fill="#777780" font-family="monospace" font-size="24" font-weight="bold">SLOTH</text>
+<path d="M275 691 h38 m-10 -10 l10 10 -10 10" stroke="#777780" stroke-width="4" fill="none"/>
+<!-- stylized bundle placeholder -->
+<path d="M365 676 q8 -13 25 -9 q18 -4 25 9 l-5 8 q17 22 5 31 q-25 16 -50 0 q-12 -9 5 -31z" fill="#777780" stroke="#0a0910" stroke-width="5"/>
+<path d="M385 670 q-8 12 4 22 q-10 10 -3 20" fill="none" stroke="#f4e8ff" stroke-width="3" opacity=".8"/>
+<path d="M445 691 h38 m-10 -10 l10 10 -10 10" stroke="#777780" stroke-width="4" fill="none"/>
+<!-- pixel heart -->
+<path d="M535 684 h13 v-10 h18 v10 h12 v-10 h18 v10 h13 v18 h-13 v13 h-13 v10 h-12 v-10 h-13 v-13 h-13z" fill="#777780" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/>
+<text x="650" y="685" fill="#ffffff" font-family="monospace" font-size="17">Bundle der Traegheit</text>
+<text x="650" y="708" fill="#bcb5c8" font-family="monospace" font-size="14">Dunkelgraues Herz</text>
+</g>
+</svg>
