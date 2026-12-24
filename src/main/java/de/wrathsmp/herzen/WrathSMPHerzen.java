@@ -48,7 +48,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private enum Sin {
         WRATH("Wrath", "Zorn", "Lila", NamedTextColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
         GLUTTONY("Gluttony", "Völlerei", "Orange", NamedTextColor.GOLD, Material.ORANGE_BUNDLE, Sound.ENTITY_PLAYER_BURP, Particle.FLAME),
-        GREED("Greed", "Gier", "Gold", NamedTextColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
+        GREED("Greed", "Gier", "Gold", NamedTextColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.DUST),
         ENVY("Envy", "Neid", "Giftgrün", NamedTextColor.GREEN, Material.LIME_BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
         PRIDE("Pride", "Hochmut", "Weiß/Silber", NamedTextColor.WHITE, Material.WHITE_BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
         LUST("Lust", "Wollust", "Knallpink", NamedTextColor.LIGHT_PURPLE, Material.PINK_BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
@@ -297,9 +297,12 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         ItemStack item=new ItemStack(sin.item); ItemMeta meta=item.getItemMeta();
         meta.displayName(Component.text(sin.english+" Bundle",sin.chatColor));
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text("Rechtsklick -> " + abilityName(sin, 1), NamedTextColor.WHITE));
-        lore.add(Component.text("Linksklick -> " + abilityName(sin, 2), NamedTextColor.WHITE));
-        lore.add(Component.text("Shift + Rechtsklick -> " + abilityName(sin, 3), NamedTextColor.WHITE));
+        lore.add(Component.text("Rechtsklick = " + abilityName(sin, 1), NamedTextColor.WHITE));
+        lore.add(Component.text("- " + abilityDescription(sin, 1), NamedTextColor.GRAY));
+        lore.add(Component.text("Linksklick = " + abilityName(sin, 2), NamedTextColor.WHITE));
+        lore.add(Component.text("- " + abilityDescription(sin, 2), NamedTextColor.GRAY));
+        lore.add(Component.text("Shift + Rechtsklick = " + abilityName(sin, 3), NamedTextColor.WHITE));
+        lore.add(Component.text("- " + abilityDescription(sin, 3), NamedTextColor.GRAY));
         meta.lore(lore);
         meta.getPersistentDataContainer().set(bundleKey,PersistentDataType.STRING,sin.name());
         item.setItemMeta(meta); return item;
@@ -533,7 +536,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         world.playSound(center, Sound.ITEM_TOTEM_USE, 1.4f, 0.8f + (float)(sin.ordinal() * 0.08));
         world.playSound(center, sin.sound, 1.2f, 0.75f);
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 1, 0), 180, 0.65, 1.0, 0.65, 0.22);
-        world.spawnParticle(sin.particle, center.clone().add(0, 1, 0), 120, 0.8, 1.0, 0.8, 0.12);
+        spawnSinParticle(world, sin, center.clone().add(0, 1, 0), 120, 0.8, 1.0, 0.8);
         p.getWorld().strikeLightningEffect(center); // visual-only flash; no damage
         for (int tick = 0; tick <= 40; tick += 2) {
             final int t = tick;
@@ -545,10 +548,19 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
                     double angle = (Math.PI * 2 * i / 48.0) + t * 0.08;
                     double y = Math.sin(angle * 2 + t * 0.05) * 1.1;
                     Location point = c.clone().add(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-                    world.spawnParticle(sin.particle, point, 2, 0.04, 0.04, 0.04, 0.01);
+                    spawnSinParticle(world, sin, point, 2, 0.04, 0.04, 0.04);
                 }
                 world.spawnParticle(Particle.TOTEM_OF_UNDYING, c, 18, radius * 0.35, 0.8, radius * 0.35, 0.08);
             }, tick);
+        }
+    }
+
+    private void spawnSinParticle(World world, Sin sin, Location location, int count, double x, double y, double z) {
+        if (sin == Sin.GREED) {
+            world.spawnParticle(Particle.DUST, location, count, x, y, z, 0,
+                    new Particle.DustOptions(Color.fromRGB(255, 215, 0), 1.5f));
+        } else {
+            world.spawnParticle(sin.particle, location, count, x, y, z, 0.08);
         }
     }
 
