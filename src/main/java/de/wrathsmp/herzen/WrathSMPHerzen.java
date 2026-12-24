@@ -334,12 +334,18 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Sin activeSymbol=symbols.get(p.getUniqueId());
         if(activeSymbol!=null) {
             if(!isMatchingSymbolBundle(held,activeSymbol)) return;
-            if(e.getAction().isRightClick()) {
-                e.setCancelled(true);
-                useAbility(p,activeSymbol,p.isSneaking()?3:1);
-            } else if(e.getAction().isLeftClick()) {
-                e.setCancelled(true);
-                useAbility(p,activeSymbol,2);
+            switch (e.getAction()) {
+                case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> {
+                    e.setCancelled(true);
+                    useAbility(p, activeSymbol, p.isSneaking() ? 3 : 1);
+                }
+                case LEFT_CLICK_AIR, LEFT_CLICK_BLOCK -> {
+                    e.setCancelled(true);
+                    useAbility(p, activeSymbol, 2);
+                }
+                default -> {
+                    // Andere Interaktionsarten lösen keine Fähigkeit aus.
+                }
             }
             return;
         }
