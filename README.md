@@ -2,39 +2,59 @@
 
 Paper plugin for Minecraft **1.21.11**, built with **Java 21** and Maven.
 
-## Features
-- Two red hearts by each player's name (custom font glyphs).
-- Zero red hearts permanently bans the player.
-- Secret purple heart: unlocked by killing a configured special friend or reaching more than 1,000 player kills.
-- If another player kills a purple-heart owner, the purple heart is transferred to the killer if they do not already own one. A successful transfer costs the killer one red heart.
-- Heart counts, kill counts and purple-heart ownership are saved in `plugins/WrathSMPHerzen/players.yml`.
+## Die sieben Sünden
 
-## Commands
-| Command | Description |
+Jede Sünde bekommt ein eigenes Herz und ein passendes Minecraft-Bundle. Die Bundles sind **nur das Zeichen/Item für den Aufstieg**: Das Bundle allein verwandelt niemanden. Erst wenn ein Spieler das passende Bundle besitzt **und** das dazugehörige Sündenherz hat, kann er zum Symbol dieser Sünde werden. Erst dann sind die Fähigkeiten dieses Herzens nutzbar.
+
+![Übersicht: Name → originales Minecraft-Bundle → Sündenherz](docs/sieben-suenden-vorschau.svg)
+
+| Sünde | Item | Herzfarbe |
+|---|---|---|
+| Wrath (Zorn) | Lila Bundle | Echtes Lila mit Flammen-Shading |
+| Gluttony (Völlerei) | Oranges Bundle | Orange |
+| Greed (Gier) | Gelbes Bundle | Gold |
+| Envy (Neid) | Grünes Bundle | Giftgrün |
+| Pride (Hochmut) | Weißes Bundle | Weiß/Silber |
+| Lust (Wollust) | Pinkes Bundle | Knallpink |
+| Sloth (Trägheit) | Graues Bundle | Dunkelgrau |
+
+Die Bundle-Abbildungen in der Übersicht verwenden die originalen Minecraft-1.21.11-Itemtexturen. Für die Herzen wird die vorhandene Herzform aus dem Resource Pack als Grundlage verwendet und nur farblich angepasst. Die endgültigen sieben Herzdateien und ihre Fähigkeiten müssen noch in das Plugin und Resource Pack eingebaut werden.
+
+## Grundfunktionen des Herz-Plugins
+
+- Spieler-Herzen werden neben dem Namen angezeigt.
+- Bei null normalen Herzen wird ein Spieler gebannt.
+- Herzstände werden gespeichert.
+- Das frühere separate Purple-Heart-System wird durch die sieben Sündenherzen ersetzt.
+
+## Admin-Befehle
+
+| Befehl | Beschreibung |
 |---|---|
-| `/heart set <player> <amount>` | Set red hearts |
-| `/heart give <player> <amount>` | Give red hearts |
-| `/heart remove <player> <amount>` | Remove red hearts |
-| `/purpleheart give <player>` | Give the purple heart with a sound |
-| `/unban <player>` | Unban and reset that player's hearts |
-| `/unban all` | Unban everyone and reset known players' hearts |
+| `/heart set <player> <amount>` | Setzt die Anzahl roter Herzen |
+| `/heart give <player> <amount>` | Gibt rote Herzen |
+| `/heart remove <player> <amount>` | Entfernt rote Herzen |
+| `/unban <player>` | Entbannt einen Spieler und setzt seine Herzen zurück |
+| `/unban all` | Entbannt alle und setzt bekannte Spieler zurück |
 
-All commands require `wrathsmp.herzen.admin` (OP by default).
+Alle Befehle benötigen `wrathsmp.herzen.admin` (OP standardmäßig).
 
-## Install
-1. Download the `WrathSMPHerzen` artifact from the latest successful GitHub Actions run.
-2. Put `WrathSMPHerzen.jar` in the Paper server's `plugins` folder.
-3. Start the server. The plugin sends the bundled heart resource pack automatically.
-4. Edit `plugins/WrathSMPHerzen/config.yml` and replace the example names under `special-friends` with the actual Minecraft usernames, then restart.
+## Installation
 
-## Custom heart resource pack
-The pack source is in `resource-pack/`; the ready-to-use ZIP is `WrathSMPHerzen-ResourcePack.zip`. Its public raw GitHub URL is already configured in the default config. If you fork or move the repository, update `resource-pack-url` to the new direct HTTPS ZIP URL.
+1. Lade das Plugin-Artefakt `WrathSMPHerzen.jar` aus einem erfolgreichen GitHub-Actions-Build herunter.
+2. Lege die JAR-Datei in den `plugins`-Ordner deines Paper-Servers.
+3. Starte den Server.
 
-The hearts are rendered using the scoreboard team prefix/suffix. This can conflict with other plugins that also manage scoreboard teams.
+## Resource Pack
 
-## Build locally
-With JDK 21 and Maven installed:
+Der Resource-Pack-Quellcode liegt unter `resource-pack/`; das ZIP heißt `WrathSMPHerzen-ResourcePack.zip`.
+
+## Lokal bauen
+
+Mit JDK 21 und Maven:
+
 ```bash
 mvn clean package
 ```
-Output: `target/WrathSMPHerzen.jar`.
+
+Die Ausgabe liegt unter `target/WrathSMPHerzen.jar`.
