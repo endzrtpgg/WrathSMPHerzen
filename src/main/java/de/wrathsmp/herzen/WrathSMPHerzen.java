@@ -233,11 +233,17 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void bundleCommand(CommandSender s,String[] a) {
-        if(a.length!=2) { s.sendMessage(msg("&c/sinbundle give <spieler> <sünde>")); return; }
-        Player t=Bukkit.getPlayerExact(a[0].equalsIgnoreCase("give")&&a.length>1?a[1]:a[0]);
-        // Accepted syntax is /sinbundle give <player> <sin>.
-        if(a.length==2) { s.sendMessage(msg("&c/sinbundle give <spieler> <sünde>")); return; }
-        if(!a[0].equalsIgnoreCase("give")||a.length!=3) return;
+        if(a.length!=3 || !a[0].equalsIgnoreCase("give")) {
+            s.sendMessage(msg("&c/sinbundle give <spieler> <sünde>")); return;
+        }
+        Player target=Bukkit.getPlayerExact(a[1]);
+        Sin sin=Sin.parse(a[2]);
+        if(target==null || sin==null) { s.sendMessage(msg("&cSpieler muss online sein und die Sünde muss gültig sein.")); return; }
+        Map<Integer,ItemStack> leftovers=target.getInventory().addItem(createBundle(sin));
+        leftovers.values().forEach(item->target.getWorld().dropItemNaturally(target.getLocation(),item));
+        target.sendMessage(msg("&dDu hast das "+sin.english+"-Bundle erhalten."));
+        s.sendMessage(msg("&a"+sin.english+"-Bundle an "+target.getName()+" gegeben."));
+        pulse(target,sin);
     }
 
     private void symbolCommand(CommandSender s,String[] a) {
