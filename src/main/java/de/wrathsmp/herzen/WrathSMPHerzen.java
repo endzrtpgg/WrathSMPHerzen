@@ -494,38 +494,38 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         return switch (sin) {
             case WRATH -> switch (slot) {
                 case 1 -> "Tauscht Position mit anvisiertem Spieler/Projektil (16 Blöcke).";
-                case 2 -> "Verschwindet kurz; andere Spieler in 10 Blöcken werden geblendet.";
-                default -> "Stärke II für 8 Sekunden.";
+                case 2 -> "Wird 60 Sekunden unsichtbar, inklusive Rüstung und Items; nahe Spieler werden kurz geblendet.";
+                default -> "Erhält 60 Sekunden Stärke II.";
             };
             case GLUTTONY -> switch (slot) {
-                case 1 -> "Regeneration II für 8 Sekunden.";
-                case 2 -> "Heilt 2 Herzen und gibt Resistenz II für 5 Sekunden.";
-                default -> "Stärke I und Eile II für 6 Sekunden.";
+                case 1 -> "Erhält 60 Sekunden Regeneration II.";
+                case 2 -> "Heilt 2 Herzen und erhält 60 Sekunden Resistenz II.";
+                default -> "Erhält 60 Sekunden Stärke I und Eile II.";
             };
             case GREED -> switch (slot) {
                 case 1 -> "Markiert den anvisierten Gegner und schwächt ihn.";
-                case 2 -> "Resistenz II für 8 Sekunden und Stärke I kurzzeitig.";
-                default -> "Absorption II und Tempo II.";
+                case 2 -> "Erhält 60 Sekunden Resistenz II und Stärke I.";
+                default -> "Erhält 60 Sekunden Absorption II und Tempo II.";
             };
             case ENVY -> switch (slot) {
                 case 1 -> "Kopiert einen positiven Effekt des anvisierten Gegners.";
-                case 2 -> "Unsichtbarkeit und Tempo II für 4 Sekunden.";
+                case 2 -> "Erhält 60 Sekunden Unsichtbarkeit und Tempo II.";
                 default -> "Markiert und verlangsamt den anvisierten Gegner.";
             };
             case PRIDE -> switch (slot) {
-                case 1 -> "Resistenz II für 10 Sekunden.";
-                case 2 -> "Verlangsamt Gegner im Umkreis von 6 Blöcken.";
-                default -> "Stärke III für 5 Sekunden.";
+                case 1 -> "Erhält 60 Sekunden Resistenz II.";
+                case 2 -> "Verlangsamt Gegner im Umkreis von 6 Blöcken für 60 Sekunden.";
+                default -> "Erhält 60 Sekunden Stärke III.";
             };
             case LUST -> switch (slot) {
                 case 1 -> "Zieht den anvisierten Gegner zu dir.";
                 case 2 -> "Verlangsamt Gegner im Umkreis von 6 Blöcken.";
-                default -> "Tempo III und Stärke I.";
+                default -> "Erhält 60 Sekunden Tempo III und Stärke I.";
             };
             case SLOTH -> switch (slot) {
-                case 1 -> "Verlangsamt Gegner im Umkreis von 7 Blöcken stark.";
-                case 2 -> "Regeneration II und Resistenz II für 8 Sekunden.";
-                default -> "Hält einen anvisierten Gegner kurz stark auf.";
+                case 1 -> "Verlangsamt Gegner im Umkreis von 7 Blöcken stark für 60 Sekunden.";
+                case 2 -> "Erhält 60 Sekunden Regeneration II und Resistenz II.";
+                default -> "Hält einen anvisierten Gegner 60 Sekunden stark auf.";
             };
         };
     }
