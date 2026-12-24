@@ -46,13 +46,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private NamespacedKey bundleKey;
 
     private enum Sin {
-        WRATH("Wrath", "Zorn", "Lila", ChatColor.LIGHT_PURPLE, Material.BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
-        GLUTTONY("Gluttony", "Völlerei", "Orange", ChatColor.GOLD, Material.BUNDLE, Sound.ENTITY_PLAYER_BURP, Particle.FLAME),
-        GREED("Greed", "Gier", "Gold", ChatColor.YELLOW, Material.BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
-        ENVY("Envy", "Neid", "Giftgrün", ChatColor.GREEN, Material.BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
-        PRIDE("Pride", "Hochmut", "Weiß/Silber", ChatColor.WHITE, Material.BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
-        LUST("Lust", "Wollust", "Knallpink", ChatColor.LIGHT_PURPLE, Material.BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
-        SLOTH("Sloth", "Trägheit", "Schwarz", ChatColor.DARK_GRAY, Material.BUNDLE, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, Particle.SMOKE);
+        WRATH("Wrath", "Zorn", "Lila", ChatColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
+        GLUTTONY("Gluttony", "Völlerei", "Orange", ChatColor.GOLD, Material.ORANGE_BUNDLE, Sound.ENTITY_PLAYER_BURP, Particle.FLAME),
+        GREED("Greed", "Gier", "Gold", ChatColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
+        ENVY("Envy", "Neid", "Giftgrün", ChatColor.GREEN, Material.LIME_BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
+        PRIDE("Pride", "Hochmut", "Weiß/Silber", ChatColor.WHITE, Material.WHITE_BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
+        LUST("Lust", "Wollust", "Knallpink", ChatColor.LIGHT_PURPLE, Material.PINK_BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
+        SLOTH("Sloth", "Trägheit", "Schwarz", ChatColor.DARK_GRAY, Material.BLACK_BUNDLE, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, Particle.SMOKE);
 
         final String english, german, color;
         final ChatColor chatColor;
@@ -304,7 +304,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Player p=e.getPlayer();
         if(e.getAction().isRightClick()) {
             ItemStack held=p.getInventory().getItemInMainHand();
-            if(held.getType()==Material.BUNDLE && held.hasItemMeta()
+            if(held.getType().name().endsWith("_BUNDLE") && held.hasItemMeta()
                     && held.getItemMeta().getPersistentDataContainer().has(bundleKey,PersistentDataType.STRING)) {
                 e.setCancelled(true); tryAscend(p,held); return;
             }
