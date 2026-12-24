@@ -1,60 +1,98 @@
 # WrathSMPHerzen
 
-Paper plugin for Minecraft **1.21.11**, built with **Java 21** and Maven.
+Paper plugin for Minecraft **1.21.11**, Java 21.
 
-## Die sieben Sünden
+## Das Sieben-Sünden-System
 
-Jede Sünde bekommt ein eigenes Herz und ein passendes Minecraft-Bundle. Die Bundles sind **nur das Zeichen/Item für den Aufstieg**: Das Bundle allein verwandelt niemanden. Erst wenn ein Spieler das passende Bundle besitzt **und** das dazugehörige Sündenherz hat, kann er zum Symbol dieser Sünde werden. Erst dann sind die Fähigkeiten dieses Herzens nutzbar.
+Ein Spieler kann ein Sündenherz erhalten und das dazugehörige Bundle tragen. **Das Bundle allein verwandelt niemanden.** Erst wenn ein Spieler das passende Herz besitzt und das markierte Bundle mit Rechtsklick benutzt, wird er zum Symbol dieser Sünde. Erst als Symbol sind die Fähigkeiten freigeschaltet.
 
-![Übersicht: Name → originales Minecraft-Bundle → Sündenherz](docs/sieben-suenden-vorschau.svg)
-
-| Sünde | Item | Herzfarbe |
+| Sünde | Originales Minecraft-Item | Herzfarbe |
 |---|---|---|
-| Wrath (Zorn) | Lila Bundle | Echtes Lila mit Flammen-Shading |
+| Wrath (Zorn) | Lila Bundle | Lila mit Flammen-Shading (Texture noch separat einzubauen) |
 | Gluttony (Völlerei) | Oranges Bundle | Orange |
 | Greed (Gier) | Gelbes Bundle | Gold |
-| Envy (Neid) | Grünes Bundle | Giftgrün |
+| Envy (Neid) | Grünes/Limettengrünes Bundle | Giftgrün |
 | Pride (Hochmut) | Weißes Bundle | Weiß/Silber |
 | Lust (Wollust) | Pinkes Bundle | Knallpink |
-| Sloth (Trägheit) | Graues Bundle | Dunkelgrau |
+| Sloth (Trägheit) | Schwarzes Bundle | Schwarz |
 
-Die Bundle-Abbildungen in der Übersicht verwenden die originalen Minecraft-1.21.11-Itemtexturen. Für die Herzen wird die vorhandene Herzform aus dem Resource Pack als Grundlage verwendet und nur farblich angepasst. Die endgültigen sieben Herzdateien und ihre Fähigkeiten müssen noch in das Plugin und Resource Pack eingebaut werden.
+Die Items sind die originalen gefärbten Minecraft-Bundle-Varianten. Die sieben individuellen Herz-PNGs und die passenden Font-Glyphs sind noch nicht fertig integriert; aktuell zeigt die Namensanzeige weiterhin die normalen roten/leeren Herzen.
 
-## Grundfunktionen des Herz-Plugins
+## Fähigkeiten
 
-- Spieler-Herzen werden neben dem Namen angezeigt.
-- Bei null normalen Herzen wird ein Spieler gebannt.
-- Herzstände werden gespeichert.
-- Das frühere separate Purple-Heart-System wird durch die sieben Sündenherzen ersetzt.
+Tastensteuerung für jedes Symbol:
+- **Rechtsklick:** Fähigkeit 1
+- **Linksklick:** Fähigkeit 2
+- **Shift + Rechtsklick:** Fähigkeit 3
+
+Jede aktive Fähigkeit hat standardmäßig **30 Sekunden Cooldown** (in `config.yml` änderbar).
+
+### Wrath – Zorn
+1. **Raumtausch:** Tauscht mit einem anvisierten Spieler oder teleportiert dich zur Position eines anvisierten Projektils; wenn du niemanden anvisierst, wird der nächste Spieler gesucht.
+2. **Unsichtbarkeit:** Du wirst für 5 Sekunden für alle anderen Spieler unsichtbar; Spieler im Umkreis von 10 Blöcken erhalten 5 Sekunden Blindheit. Keine Unsichtbarkeit-Partikel.
+3. **Zorn-Modus:** Kurzzeitig erhöhter Angriffsschaden.
+
+### Gluttony – Völlerei
+1. **Verschlingen:** Regeneration.
+2. **Unersättlich:** Heilt etwas und gibt kurz Widerstand.
+3. **Fressrausch:** Kurzzeitig Stärke und Hast.
+
+### Greed – Gier
+1. **Gieriger Blick:** Markiert den anvisierten Gegner und schwächt ihn.
+2. **Goldene Rüstung:** Kurzzeitig Widerstand und Stärke.
+3. **Gieriger Sprint:** Kurzzeitig Absorption und Geschwindigkeit.
+   
+   **Herzenszoll:** Zusätzlich verliert ein Greed-Symbol bei jedem Spieler-Kill automatisch ein eigenes normales Herz.
+
+### Envy – Neid
+1. **Nachahmung:** Kopiert einen positiven Statuseffekt des anvisierten Spielers.
+2. **Spiegelbild:** Kurzzeitig Unsichtbarkeit und Geschwindigkeit als Ausweichmanöver.
+3. **Eifersucht:** Markiert und verlangsamt den anvisierten Gegner.
+
+### Pride – Hochmut
+1. **Königliche Aura:** Kurzzeitig Widerstand.
+2. **Überlegenheit:** Verlangsamt Gegner in deiner Nähe.
+3. **Königsschlag:** Kurzzeitig stark erhöhter Angriffsschaden.
+
+### Lust – Wollust
+1. **Anziehung:** Zieht den anvisierten Gegner zu dir.
+2. **Betörung:** Verlangsamt Gegner in deiner Nähe.
+3. **Verführung:** Kurzzeitig Geschwindigkeit und Stärke.
+
+### Sloth – Trägheit
+1. **Zeitlupe:** Verlangsamt Gegner in deiner Nähe.
+2. **Tiefenruhe:** Regeneration und Widerstand.
+3. **Stillstand:** Verlangsamt einen anvisierten Gegner besonders stark.
 
 ## Admin-Befehle
 
-| Befehl | Beschreibung |
+Alle Befehle benötigen die Permission `wrathsmp.herzen.admin` (OP standardmäßig).
+
+| Befehl | Funktion |
 |---|---|
-| `/heart set <player> <amount>` | Setzt die Anzahl roter Herzen |
-| `/heart give <player> <amount>` | Gibt rote Herzen |
-| `/heart remove <player> <amount>` | Entfernt rote Herzen |
-| `/unban <player>` | Entbannt einen Spieler und setzt seine Herzen zurück |
+| `/heart set <spieler> <anzahl>` | Setzt normale Herzen (maximal 2) |
+| `/heart give <spieler> <anzahl>` | Gibt normale Herzen (maximal 2) |
+| `/heart remove <spieler> <anzahl>` | Entfernt normale Herzen |
+| `/sinheart give <spieler> <sünde>` | Gibt ein Sündenherz |
+| `/sinheart set <spieler> <sünde>` | Setzt das Sündenherz |
+| `/sinheart remove <spieler> <sünde>` | Entfernt Sündenherz und Symbolstatus |
+| `/sinbundle give <spieler> <sünde>` | Gibt das passende Bundle (Spieler muss online sein) |
+| `/symbol reset <spieler>` | Entfernt nur den Symbolstatus |
+| `/unban <spieler>` | Entbannt und setzt Herzen/Sündenstatus zurück |
 | `/unban all` | Entbannt alle und setzt bekannte Spieler zurück |
 
-Alle Befehle benötigen `wrathsmp.herzen.admin` (OP standardmäßig).
+Neue Spieler starten mit zwei normalen Herzen. Bei jedem Tod verliert man ein normales Herz. Bei null Herzen wird der Spieler permanent gebannt. Herzstände und Sündenstatus werden in `plugins/WrathSMPHerzen/players.yml` gespeichert.
 
-## Installation
+## Installation und Build
 
-1. Lade das Plugin-Artefakt `WrathSMPHerzen.jar` aus einem erfolgreichen GitHub-Actions-Build herunter.
+1. Lade `WrathSMPHerzen.jar` aus einem erfolgreichen GitHub-Actions-Build herunter.
 2. Lege die JAR-Datei in den `plugins`-Ordner deines Paper-Servers.
 3. Starte den Server.
 
-## Resource Pack
-
-Der Resource-Pack-Quellcode liegt unter `resource-pack/`; das ZIP heißt `WrathSMPHerzen-ResourcePack.zip`.
-
-## Lokal bauen
-
-Mit JDK 21 und Maven:
+Lokal bauen (JDK 21 + Maven):
 
 ```bash
 mvn clean package
 ```
 
-Die Ausgabe liegt unter `target/WrathSMPHerzen.jar`.
+Die JAR liegt unter `target/WrathSMPHerzen.jar`.
