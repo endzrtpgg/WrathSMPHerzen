@@ -46,20 +46,20 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private NamespacedKey bundleKey;
 
     private enum Sin {
-        WRATH("Wrath", "Zorn", "Lila", ChatColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
-        GLUTTONY("Gluttony", "Völlerei", "Orange", ChatColor.GOLD, Material.ORANGE_BUNDLE, Sound.ENTITY_PLAYER_BURP, Particle.FLAME),
-        GREED("Greed", "Gier", "Gold", ChatColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
-        ENVY("Envy", "Neid", "Giftgrün", ChatColor.GREEN, Material.LIME_BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
-        PRIDE("Pride", "Hochmut", "Weiß/Silber", ChatColor.WHITE, Material.WHITE_BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
+        WRATH("Wrath", "Zorn", "Lila", NamedTextColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
+        GLUTTONY("Gluttony", "Völlerei", "Orange", NamedTextColor.GOLD, Material.ORANGE_BUNDLE, Sound.ENTITY_PLAYER_BURP, Particle.FLAME),
+        GREED("Greed", "Gier", "Gold", NamedTextColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
+        ENVY("Envy", "Neid", "Giftgrün", NamedTextColor.GREEN, Material.LIME_BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
+        PRIDE("Pride", "Hochmut", "Weiß/Silber", NamedTextColor.WHITE, Material.WHITE_BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
         LUST("Lust", "Wollust", "Knallpink", ChatColor.LIGHT_PURPLE, Material.PINK_BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
-        SLOTH("Sloth", "Trägheit", "Schwarz", ChatColor.DARK_GRAY, Material.BLACK_BUNDLE, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, Particle.SMOKE);
+        SLOTH("Sloth", "Trägheit", "Schwarz", NamedTextColor.DARK_GRAY, Material.BLACK_BUNDLE, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, Particle.SMOKE);
 
         final String english, german, color;
-        final ChatColor chatColor;
+        final NamedTextColor chatColor;
         final Material item;
         final Sound sound;
         final Particle particle;
-        Sin(String english, String german, String color, ChatColor chatColor, Material item, Sound sound, Particle particle) {
+        Sin(String english, String german, String color, NamedTextColor chatColor, Material item, Sound sound, Particle particle) {
             this.english=english; this.german=german; this.color=color; this.chatColor=chatColor;
             this.item=item; this.sound=sound; this.particle=particle;
         }
@@ -414,7 +414,10 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void copyEffect(Player p,Player target) {
-        target.getActivePotionEffects().stream().filter(effect->effect.getType().isBeneficial()).findFirst().ifPresentOrElse(
+        Set<PotionEffectType> positive=Set.of(PotionEffectType.REGENERATION,PotionEffectType.SPEED,PotionEffectType.STRENGTH,
+                PotionEffectType.RESISTANCE,PotionEffectType.ABSORPTION,PotionEffectType.HASTE,PotionEffectType.FIRE_RESISTANCE,
+                PotionEffectType.JUMP_BOOST,PotionEffectType.NIGHT_VISION,PotionEffectType.WATER_BREATHING,PotionEffectType.INVISIBILITY);
+        target.getActivePotionEffects().stream().filter(effect->positive.contains(effect.getType())).findFirst().ifPresentOrElse(
                 effect->p.addPotionEffect(new PotionEffect(effect.getType(),Math.min(effect.getDuration(),200),effect.getAmplifier())),
                 ()->p.sendMessage(msg("&7Dein Ziel hat keinen kopierbaren positiven Effekt.")));
     }
