@@ -190,7 +190,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-5";
 
     private void sendPack(Player p) {
-        // The pack is hosted with the plugin project; server owners do not install a second pack.
+        // Server owners can disable automatic resource-pack delivery in config.yml.
+        if (!getConfig().getBoolean("resource-pack.enabled", true)) return;
         p.setResourcePack(RESOURCE_PACK_URL, (byte[]) null,
                 Component.text("WrathSMP Herzen – Custom Hearts"), true);
     }
