@@ -51,7 +51,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         GREED("Greed", "Gier", "Gold", NamedTextColor.YELLOW, Material.YELLOW_BUNDLE, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, Particle.TOTEM_OF_UNDYING),
         ENVY("Envy", "Neid", "Giftgrün", NamedTextColor.GREEN, Material.LIME_BUNDLE, Sound.ENTITY_ENDERMAN_TELEPORT, Particle.SPORE_BLOSSOM_AIR),
         PRIDE("Pride", "Hochmut", "Weiß/Silber", NamedTextColor.WHITE, Material.WHITE_BUNDLE, Sound.BLOCK_BEACON_ACTIVATE, Particle.END_ROD),
-        LUST("Lust", "Wollust", "Knallpink", ChatColor.LIGHT_PURPLE, Material.PINK_BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
+        LUST("Lust", "Wollust", "Knallpink", NamedTextColor.LIGHT_PURPLE, Material.PINK_BUNDLE, Sound.BLOCK_AMETHYST_BLOCK_CHIME, Particle.HEART),
         SLOTH("Sloth", "Trägheit", "Schwarz", NamedTextColor.DARK_GRAY, Material.BLACK_BUNDLE, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, Particle.SMOKE);
 
         final String english, german, color;
