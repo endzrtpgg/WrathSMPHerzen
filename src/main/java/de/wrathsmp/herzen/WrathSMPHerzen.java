@@ -365,53 +365,58 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             case WRATH -> {
                 if(slot==1) swapWithTarget(p);
                 if(slot==2) wrathVeil(p);
-                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,160,1)); p.sendMessage(msg("&5Dein Zorn entfesselt sich!")); }
+                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,1)); p.sendMessage(msg("&5Dein Zorn entfesselt sich!")); }
             }
             case GLUTTONY -> {
-                if(slot==1) p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,160,1));
-                if(slot==2) { p.setHealth(Math.min(p.getMaxHealth(),p.getHealth()+4)); p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,100,1)); }
-                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,120,0)); p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE,120,1)); }
+                if(slot==1) p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,1200,1));
+                if(slot==2) { p.setHealth(Math.min(p.getMaxHealth(),p.getHealth()+4)); p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,1200,1)); }
+                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,0)); p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE,1200,1)); }
             }
             case GREED -> {
-                if(slot==1) { Player t=findTarget(p,12); if(t!=null) { t.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,160,0)); t.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS,100,0)); } else noTarget(p); }
-                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,160,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,100,0)); }
-                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION,200,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,100,1)); }
+                if(slot==1) { Player t=findTarget(p,12); if(t!=null) { t.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,1200,0)); t.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS,1200,0)); } else noTarget(p); }
+                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,1200,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,0)); }
+                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION,1200,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,1200,1)); }
             }
             case ENVY -> {
                 if(slot==1) { Player t=findTarget(p,12); if(t==null) noTarget(p); else copyEffect(p,t); }
-                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,80,0)); p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,80,1)); }
-                if(slot==3) { Player t=findTarget(p,16); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,200,0)); t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,100,1)); } }
+                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,1200,0)); p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,1200,1)); }
+                if(slot==3) { Player t=findTarget(p,16); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,200,0)); t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,1200,1)); } }
             }
             case PRIDE -> {
-                if(slot==1) p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,200,1));
-                if(slot==2) affectNearby(p,6,new PotionEffect(PotionEffectType.SLOWNESS,100,1));
-                if(slot==3) p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,100,2));
+                if(slot==1) p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,1200,1));
+                if(slot==2) affectNearby(p,6,new PotionEffect(PotionEffectType.SLOWNESS,1200,1));
+                if(slot==3) p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,2));
             }
             case LUST -> {
                 if(slot==1) { Player t=findTarget(p,14); if(t==null) noTarget(p); else pullTarget(p,t); }
-                if(slot==2) affectNearby(p,6,new PotionEffect(PotionEffectType.SLOWNESS,100,0));
-                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,160,2)); p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,100,0)); }
+                if(slot==2) affectNearby(p,6,new PotionEffect(PotionEffectType.SLOWNESS,1200,0));
+                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,1200,2)); p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,0)); }
             }
             case SLOTH -> {
-                if(slot==1) affectNearby(p,7,new PotionEffect(PotionEffectType.SLOWNESS,120,2));
-                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,160,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,160,1)); }
-                if(slot==3) { Player t=findTarget(p,14); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,120,5)); t.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST,120,250)); } }
+                if(slot==1) affectNearby(p,7,new PotionEffect(PotionEffectType.SLOWNESS,1200,2));
+                if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,1200,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,1200,1)); }
+                if(slot==3) { Player t=findTarget(p,14); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,1200,5)); t.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST,1200,250)); } }
             }
         }
     }
 
     private void wrathVeil(Player p) {
-        for(Player viewer:Bukkit.getOnlinePlayers()) if(!viewer.equals(p)) {
+        // Hide the complete player entity for every other online client. This also hides armor and held items.
+        p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,1200,0,true,false,true));
+        for(Player viewer:Bukkit.getOnlinePlayers()) {
+            if(viewer.equals(p)) continue;
             if(viewer.getWorld().equals(p.getWorld()) && viewer.getLocation().distanceSquared(p.getLocation())<=100)
-                viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0));
+                viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0,true,false,true));
             viewer.hidePlayer(this,p);
         }
         hiddenPlayers.add(p.getUniqueId());
         Bukkit.getScheduler().runTaskLater(this,()->{
-            for(Player viewer:Bukkit.getOnlinePlayers()) viewer.showPlayer(this,p);
+            if(!p.isOnline()) { hiddenPlayers.remove(p.getUniqueId()); return; }
+            for(Player viewer:Bukkit.getOnlinePlayers()) if(!viewer.equals(p)) viewer.showPlayer(this,p);
             hiddenPlayers.remove(p.getUniqueId());
-        },100L);
-        p.sendMessage(msg("&5Du bist für kurze Zeit verborgen."));
+            p.removePotionEffect(PotionEffectType.INVISIBILITY);
+        },1200L);
+        p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – inklusive Rüstung und gehaltenen Items."));
     }
 
     private void swapWithTarget(Player p) {
