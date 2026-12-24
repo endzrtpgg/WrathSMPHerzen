@@ -187,7 +187,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private static final String RESOURCE_PACK_URL =
-            "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-4";
+            "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-5";
 
     private void sendPack(Player p) {
         // The pack is hosted with the plugin project; server owners do not install a second pack.
