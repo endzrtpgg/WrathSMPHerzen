@@ -2,7 +2,7 @@
 starting-hearts: 2
 
 # Public direct download of the resource pack ZIP.
-resource-pack-url: "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip"
+resource-pack-url: "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-2"
 
 # Cooldown applied individually to each of the three active abilities.
 abilities:
