@@ -227,7 +227,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if(sin==null || (!t.hasPlayedBefore()&&!t.isOnline())) { s.sendMessage(msg("&cSpieler oder Sünde nicht gefunden.")); return; }
         UUID id=t.getUniqueId();
         if(a[0].equalsIgnoreCase("remove")) { sinHearts.remove(id); symbols.remove(id); }
-        else sinHearts.put(id,sin);
+        else { sinHearts.put(id,sin); symbols.remove(id); }
         if(t.getName()!=null) lastNames.put(id,t.getName());
         saveData(); s.sendMessage(msg("&aSündenherz für &e"+a[1]+"&a: "+(a[0].equalsIgnoreCase("remove")?"entfernt":sin.english)));
     }
@@ -257,7 +257,11 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if(a[0].equalsIgnoreCase("all")) {
             for(var entry:new ArrayList<>(Bukkit.getBanList(BanList.Type.NAME).getBanEntries())) Bukkit.getBanList(BanList.Type.NAME).pardon(entry.getTarget());
             Set<UUID> ids=new HashSet<>(hearts.keySet());
-            for(UUID id:ids) hearts.put(id,getConfig().getInt("starting-hearts",2));
+            for(UUID id:ids) {
+                hearts.put(id,getConfig().getInt("starting-hearts",2));
+                sinHearts.remove(id);
+                symbols.remove(id);
+            }
             for(Player p:Bukkit.getOnlinePlayers()) updateDisplay(p);
             s.sendMessage(msg("&aAlle Spieler entbannt und Herzen zurückgesetzt."));
         } else {
@@ -360,14 +364,15 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             case SLOTH -> {
                 if(slot==1) affectNearby(p,7,new PotionEffect(PotionEffectType.SLOWNESS,120,2));
                 if(slot==2) { p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,160,1)); p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,160,1)); }
-                if(slot==3) { Player t=findTarget(p,14); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,120,5)); t.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST,120,128)); } }
+                if(slot==3) { Player t=findTarget(p,14); if(t==null) noTarget(p); else { t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,120,5)); t.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST,120,250)); } }
             }
         }
     }
 
     private void wrathVeil(Player p) {
-        for(Player viewer:Bukkit.getOnlinePlayers()) if(!viewer.equals(p)&&viewer.getWorld().equals(p.getWorld())&&viewer.getLocation().distanceSquared(p.getLocation())<=100) {
-            viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0));
+        for(Player viewer:Bukkit.getOnlinePlayers()) if(!viewer.equals(p)) {
+            if(viewer.getWorld().equals(p.getWorld()) && viewer.getLocation().distanceSquared(p.getLocation())<=100)
+                viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0));
             viewer.hidePlayer(this,p);
         }
         hiddenPlayers.add(p.getUniqueId());
