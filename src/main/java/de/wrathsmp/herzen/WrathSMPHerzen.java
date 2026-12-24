@@ -297,17 +297,9 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         ItemStack item=new ItemStack(sin.item); ItemMeta meta=item.getItemMeta();
         meta.displayName(Component.text(sin.english+" Bundle",sin.chatColor));
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text("Zeichen für " + sin.german, NamedTextColor.GRAY));
-        lore.add(Component.text("Rechtsklick: Symbol werden (mit passendem Herz)", NamedTextColor.YELLOW));
-        lore.add(Component.text("Als Symbol – Fähigkeiten:", NamedTextColor.GOLD));
-        lore.add(Component.text("Rechtsklick: Fähigkeit I", NamedTextColor.WHITE));
-        lore.add(Component.text("Linksklick: Fähigkeit II", NamedTextColor.WHITE));
-        lore.add(Component.text("Shift + Rechtsklick: Fähigkeit III", NamedTextColor.WHITE));
-        lore.add(Component.text("Nur mit diesem Bundle in der Haupthand.", NamedTextColor.RED));
-        lore.add(Component.text("Cooldown je Fähigkeit: " + getConfig().getInt("abilities.cooldown-seconds", 30) + " Sekunden", NamedTextColor.GRAY));
-        lore.add(Component.text("I. " + abilityDescription(sin, 1), NamedTextColor.GRAY));
-        lore.add(Component.text("II. " + abilityDescription(sin, 2), NamedTextColor.GRAY));
-        lore.add(Component.text("III. " + abilityDescription(sin, 3), NamedTextColor.GRAY));
+        lore.add(Component.text("Rechtsklick -> " + abilityName(sin, 1), NamedTextColor.WHITE));
+        lore.add(Component.text("Linksklick -> " + abilityName(sin, 2), NamedTextColor.WHITE));
+        lore.add(Component.text("Shift + Rechtsklick -> " + abilityName(sin, 3), NamedTextColor.WHITE));
         meta.lore(lore);
         meta.getPersistentDataContainer().set(bundleKey,PersistentDataType.STRING,sin.name());
         item.setItemMeta(meta); return item;
@@ -328,7 +320,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             return;
         }
         symbols.put(p.getUniqueId(),bundle);
-        item.setAmount(item.getAmount()-1);
         p.sendMessage(msg("&dDu bist zum Symbol von "+bundle.english+" aufgestiegen! Halte dein Bundle in der Haupthand für Fähigkeiten."));
         playAscension(p, bundle); saveData();
     }
@@ -336,30 +327,31 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     @EventHandler public void onInteract(PlayerInteractEvent e) {
         if(e.getHand()!=EquipmentSlot.HAND) return;
         Player p=e.getPlayer();
-        if(e.getAction().isRightClick()) {
-            ItemStack held=p.getInventory().getItemInMainHand();
-            if(held.getType().name().endsWith("_BUNDLE") && held.hasItemMeta()
-                    && held.getItemMeta().getPersistentDataContainer().has(bundleKey,PersistentDataType.STRING)) {
-                e.setCancelled(true); tryAscend(p,held); return;
+        ItemStack held=p.getInventory().getItemInMainHand();
+        Sin activeSymbol=symbols.get(p.getUniqueId());
+        if(activeSymbol!=null) {
+            if(!isMatchingSymbolBundle(held,activeSymbol)) return;
+            if(e.getAction().isRightClick()) {
+                e.setCancelled(true);
+                useAbility(p,activeSymbol,p.isSneaking()?3:1);
+            } else if(e.getAction().isLeftClick()) {
+                e.setCancelled(true);
+                useAbility(p,activeSymbol,2);
             }
+            return;
         }
-        Sin sin=symbols.get(p.getUniqueId());
-        if(sin==null) return;
-        ItemStack mainHand = p.getInventory().getItemInMainHand();
-        if (!isMatchingSymbolBundle(mainHand, sin)) return;
-        if(e.getAction().isRightClick()) {
+        if(e.getAction().isRightClick() && held.hasItemMeta()
+                && held.getItemMeta().getPersistentDataContainer().has(bundleKey,PersistentDataType.STRING)) {
             e.setCancelled(true);
-            if(p.isSneaking()) useAbility(p,sin,3); else useAbility(p,sin,1);
-        } else if(e.getAction().isLeftClick()) {
-            e.setCancelled(true); useAbility(p,sin,2);
+            tryAscend(p,held);
         }
     }
 
     private void useAbility(Player p,Sin sin,int slot) {
         String key=p.getUniqueId()+":"+sin.name()+":"+slot;
         long now=System.currentTimeMillis(), until=cooldowns.getOrDefault(key,0L);
-        if(now<until) { p.sendActionBar(Component.text("Abklingzeit: "+((until-now+999)/1000)+"s",NamedTextColor.RED)); return; }
-        int cd=getConfig().getInt("abilities.cooldown-seconds",30);
+        if(now<until) { p.sendActionBar(Component.text("✖ "+abilityName(sin,slot)+" – Cooldown: "+((until-now+999)/1000)+"s",NamedTextColor.RED)); return; }
+        int cd=getConfig().getInt("abilities.cooldown-seconds",5);
         ItemStack held = p.getInventory().getItemInMainHand();
         if (!isMatchingSymbolBundle(held, sin)) {
             p.sendActionBar(Component.text("Halte dein " + sin.english + "-Bundle in der Haupthand!", NamedTextColor.RED));
@@ -367,6 +359,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         }
         // Only start cooldown after a successful activation attempt.
         cooldowns.put(key,now+cd*1000L);
+        p.sendActionBar(Component.text("✓ "+abilityName(sin,slot)+" – Cooldown: "+cd+"s",NamedTextColor.GREEN));
         pulse(p,sin);
         switch(sin) {
             case WRATH -> {
@@ -475,6 +468,18 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         if (item == null || !item.hasItemMeta()) return false;
         String raw = item.getItemMeta().getPersistentDataContainer().get(bundleKey, PersistentDataType.STRING);
         return raw != null && Sin.parse(raw) == sin;
+    }
+
+    private String abilityName(Sin sin, int slot) {
+        return switch (sin) {
+            case WRATH -> switch(slot) { case 1 -> "Raumtausch"; case 2 -> "Unsichtbarkeit"; default -> "Zorn-Modus"; };
+            case GLUTTONY -> switch(slot) { case 1 -> "Verschlingen"; case 2 -> "Unersättlich"; default -> "Fressrausch"; };
+            case GREED -> switch(slot) { case 1 -> "Gieriger Blick"; case 2 -> "Goldene Rüstung"; default -> "Gieriger Sprint"; };
+            case ENVY -> switch(slot) { case 1 -> "Nachahmung"; case 2 -> "Spiegelbild"; default -> "Eifersucht"; };
+            case PRIDE -> switch(slot) { case 1 -> "Königliche Aura"; case 2 -> "Überlegenheit"; default -> "Königsschlag"; };
+            case LUST -> switch(slot) { case 1 -> "Anziehung"; case 2 -> "Betörung"; default -> "Verführung"; };
+            case SLOTH -> switch(slot) { case 1 -> "Zeitlupe"; case 2 -> "Tiefenruhe"; default -> "Stillstand"; };
+        };
     }
 
     private String abilityDescription(Sin sin, int slot) {
