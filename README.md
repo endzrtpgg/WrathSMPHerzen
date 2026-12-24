@@ -42,7 +42,7 @@ Jede aktive Fähigkeit hat standardmäßig **30 Sekunden Cooldown** (in `config.
 2. **Goldene Rüstung:** Kurzzeitig Widerstand und Stärke.
 3. **Gieriger Sprint:** Kurzzeitig Absorption und Geschwindigkeit.
    
-   **Herzenszoll:** Zusätzlich verliert ein Greed-Symbol bei jedem Spieler-Kill automatisch ein eigenes normales Herz.
+   **Fluch der Gier:** Wird ein Spieler mit dem Greed-Herz getötet, verliert der Täter automatisch ein eigenes normales Herz – unabhängig davon, welche Sünde oder welchen Symbolstatus der Täter besitzt.
 
 ### Envy – Neid
 1. **Nachahmung:** Kopiert einen positiven Statuseffekt des anvisierten Spielers.
