@@ -1,8 +1,8 @@
 # Normal heart slots each player starts with.
 starting-hearts: 2
 
-# Public direct download of the resource pack ZIP.
-resource-pack-url: "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-3"
+# The resource pack is sent automatically by the plugin.
+# No separate resource-pack upload or server installation is needed.
 
 # Cooldown applied individually to each of the three active abilities.
 abilities:
