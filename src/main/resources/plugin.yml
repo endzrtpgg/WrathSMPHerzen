@@ -1,17 +1,25 @@
 name: WrathSMPHerzen
-version: 1.0.0
+version: 2.0.0
 main: de.wrathsmp.herzen.WrathSMPHerzen
 api-version: '1.21.11'
 author: WrathSMP
-description: Hearts and combat system for WrathSMP
+description: Hearts and the seven sins symbol system for WrathSMP
 commands:
   heart:
-    description: Manage red hearts
-    usage: /heart <set|give|remove> <player> [amount]
+    description: Manage normal hearts
+    usage: /heart <set|give|remove> <player> <amount>
     permission: wrathsmp.herzen.admin
-  purpleheart:
-    description: Give a player the secret purple heart
-    usage: /purpleheart give <player>
+  sinheart:
+    description: Give, set or remove a sin heart
+    usage: /sinheart <give|set|remove> <player> <sin>
+    permission: wrathsmp.herzen.admin
+  sinbundle:
+    description: Give a player the matching sin bundle
+    usage: /sinbundle give <player> <sin>
+    permission: wrathsmp.herzen.admin
+  symbol:
+    description: Reset a player's symbol status
+    usage: /symbol reset <player>
     permission: wrathsmp.herzen.admin
   unban:
     description: Unban one player or everyone and reset hearts
@@ -19,5 +27,5 @@ commands:
     permission: wrathsmp.herzen.admin
 permissions:
   wrathsmp.herzen.admin:
-    description: Allows management of hearts and bans
+    description: Allows management of hearts, sin hearts, bundles and bans
     default: op
