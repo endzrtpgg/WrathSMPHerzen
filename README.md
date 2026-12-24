@@ -8,7 +8,7 @@ Ein Spieler kann ein Sündenherz erhalten und das dazugehörige Bundle tragen. *
 
 | Sünde | Originales Minecraft-Item | Herzfarbe |
 |---|---|---|
-| Wrath (Zorn) | Lila Bundle | Lila mit Flammen-Shading (Texture noch separat einzubauen) |
+| Wrath (Zorn) | Lila Bundle | Lila |
 | Gluttony (Völlerei) | Oranges Bundle | Orange |
 | Greed (Gier) | Gelbes Bundle | Gold |
 | Envy (Neid) | Grünes/Limettengrünes Bundle | Giftgrün |
@@ -16,7 +16,7 @@ Ein Spieler kann ein Sündenherz erhalten und das dazugehörige Bundle tragen. *
 | Lust (Wollust) | Pinkes Bundle | Knallpink |
 | Sloth (Trägheit) | Schwarzes Bundle | Schwarz |
 
-Die Items sind die originalen gefärbten Minecraft-Bundle-Varianten. Die sieben individuellen Herz-PNGs und die passenden Font-Glyphs sind noch nicht fertig integriert; aktuell zeigt die Namensanzeige weiterhin die normalen roten/leeren Herzen.
+Die Items sind die originalen gefärbten Minecraft-Bundle-Varianten. Die sieben Herz-PNGs sind als 7×7-Bitmaps im Resource Pack eingebunden; die Namensanzeige zeigt das passende Sündenherz links und rechts neben dem Spielernamen. Das leere Herz bleibt grau. Das Envy-Herz wurde passend zur Vorlage in Giftgrün eingefärbt.
 
 ## Fähigkeiten
 
