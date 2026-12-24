@@ -1,25 +1,14 @@
 {
   "providers": [
-    {
-      "type": "bitmap",
-      "file": "minecraft:font/red_heart.png",
-      "ascent": 7,
-      "height": 7,
-      "chars": ["\uE000"]
-    },
-    {
-      "type": "bitmap",
-      "file": "minecraft:font/purple_heart.png",
-      "ascent": 7,
-      "height": 7,
-      "chars": ["\uE001"]
-    },
-    {
-      "type": "bitmap",
-      "file": "minecraft:font/gray_heart.png",
-      "ascent": 7,
-      "height": 7,
-      "chars": ["\uE002"]
-    }
+    {"type":"bitmap","file":"minecraft:font/red_heart.png","ascent":7,"height":7,"chars":["\uE000"]},
+    {"type":"bitmap","file":"minecraft:font/purple_heart.png","ascent":7,"height":7,"chars":["\uE001"]},
+    {"type":"bitmap","file":"minecraft:font/gray_heart.png","ascent":7,"height":7,"chars":["\uE002"]},
+    {"type":"bitmap","file":"minecraft:font/wrath_heart.png","ascent":7,"height":7,"chars":["\uE010"]},
+    {"type":"bitmap","file":"minecraft:font/gluttony_heart.png","ascent":7,"height":7,"chars":["\uE011"]},
+    {"type":"bitmap","file":"minecraft:font/greed_heart.png","ascent":7,"height":7,"chars":["\uE012"]},
+    {"type":"bitmap","file":"minecraft:font/envy_heart.png","ascent":7,"height":7,"chars":["\uE013"]},
+    {"type":"bitmap","file":"minecraft:font/pride_heart.png","ascent":7,"height":7,"chars":["\uE014"]},
+    {"type":"bitmap","file":"minecraft:font/lust_heart.png","ascent":7,"height":7,"chars":["\uE015"]},
+    {"type":"bitmap","file":"minecraft:font/sloth_heart.png","ascent":7,"height":7,"chars":["\uE016"]}
   ]
 }
