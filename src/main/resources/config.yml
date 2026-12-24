@@ -6,7 +6,7 @@ starting-hearts: 2
 
 # Cooldown applied individually to each of the three active abilities.
 abilities:
-  cooldown-seconds: 30
+  cooldown-seconds: 5
 
 messages:
   prefix: "&8[&5WrathSMP&8] "
