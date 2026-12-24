@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -36,13 +36,3 @@ jobs:
           name: WrathSMPHerzen-ResourcePack
           path: WrathSMPHerzen-ResourcePack.zip
           if-no-files-found: error
-      - name: Publish resource pack to repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add WrathSMPHerzen-ResourcePack.zip
-          if ! git diff --cached --quiet; then
-            git commit -m "Update generated resource pack"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
