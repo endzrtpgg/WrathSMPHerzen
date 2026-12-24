@@ -96,3 +96,6 @@ mvn clean package
 ```
 
 Die JAR liegt unter `target/WrathSMPHerzen.jar`.
+
+
+Hinweis: Die Herz-PNG-Dateien wurden neu kodiert und auf gültige PNG-Daten geprüft. Das Resource Pack ist für Minecraft Java 1.21.11 (Format 75) vorgesehen.
