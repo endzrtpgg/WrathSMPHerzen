@@ -15,15 +15,10 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -48,8 +43,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Long> lastAbilityInput = new HashMap<>();
     private final Set<UUID> hiddenPlayers = new HashSet<>();
-    // Saved equipment temporarily removed so the cloaked player cannot see it either.
-    private final Map<UUID, ItemStack[]> selfHiddenEquipment = new HashMap<>();
     private File dataFile;
     private YamlConfiguration data;
     private NamespacedKey bundleKey;
@@ -91,28 +84,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     @Override public void onDisable() {
-        for (Player player : Bukkit.getOnlinePlayers()) restoreSelfEquipment(player);
         saveData();
-    }
-
-    @EventHandler public void onQuit(PlayerQuitEvent e) {
-        restoreSelfEquipment(e.getPlayer());
-    }
-
-    @EventHandler public void onInventoryClick(InventoryClickEvent e) {
-        if (e.getWhoClicked() instanceof Player p && selfHiddenEquipment.containsKey(p.getUniqueId())) e.setCancelled(true);
-    }
-
-    @EventHandler public void onInventoryDrag(InventoryDragEvent e) {
-        if (e.getWhoClicked() instanceof Player p && selfHiddenEquipment.containsKey(p.getUniqueId())) e.setCancelled(true);
-    }
-
-    @EventHandler public void onSwapHands(PlayerSwapHandItemsEvent e) {
-        if (selfHiddenEquipment.containsKey(e.getPlayer().getUniqueId())) e.setCancelled(true);
-    }
-
-    @EventHandler public void onDropItem(PlayerDropItemEvent e) {
-        if (selfHiddenEquipment.containsKey(e.getPlayer().getUniqueId())) e.setCancelled(true);
     }
 
     private void loadData() {
@@ -213,6 +185,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         team.prefix(Component.text((n>=1?filled:GRAY_GLYPH)+" "));
         team.suffix(Component.text(" "+(n>=2?filled:GRAY_GLYPH)));
         team.setOption(Team.Option.NAME_TAG_VISIBILITY,Team.OptionStatus.ALWAYS);
+        team.setCanSeeFriendlyInvisibles(false);
     }
 
     private String sinGlyph(Sin sin) {
@@ -484,7 +457,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             hideFromViewer(viewer, p);
         }
         hiddenPlayers.add(p.getUniqueId());
-        hideEquipmentFromSelf(p);
+        hideEquipmentFromViewer(p, p);
         wrathDarkPulse(p.getLocation());
         final int[] elapsed = {0};
         Bukkit.getScheduler().runTaskTimer(this, task -> {
@@ -496,49 +469,21 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
                     }
                 }
                 hiddenPlayers.remove(p.getUniqueId());
-                if (p.isOnline()) restoreSelfEquipment(p);
+                if (p.isOnline()) restoreEquipmentForViewer(p, p);
                 if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
                 task.cancel();
                 return;
             }
             // Re-apply hide state in case another plugin reveals the player during the cloak.
             for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) hideFromViewer(viewer, p);
+            hideEquipmentFromViewer(p, p);
             elapsed[0] += 10;
         }, 10L, 10L);
         p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – für andere Spieler inklusive Rüstung und Items."));
     }
 
-    private void hideEquipmentFromSelf(Player player) {
-        UUID id = player.getUniqueId();
-        if (selfHiddenEquipment.containsKey(id)) return;
-        PlayerInventory inventory = player.getInventory();
-        ItemStack[] saved = new ItemStack[6];
-        saved[0] = inventory.getItemInMainHand().clone();
-        saved[1] = inventory.getItemInOffHand().clone();
-        ItemStack[] armor = inventory.getArmorContents();
-        for (int i = 0; i < 4; i++) saved[i + 2] = armor[i] == null ? null : armor[i].clone();
-        selfHiddenEquipment.put(id, saved);
-
-        inventory.setItemInMainHand(new ItemStack(Material.AIR));
-        inventory.setItemInOffHand(new ItemStack(Material.AIR));
-        inventory.setArmorContents(new ItemStack[4]);
-        player.updateInventory();
-    }
-
-    private void restoreSelfEquipment(Player player) {
-        ItemStack[] saved = selfHiddenEquipment.remove(player.getUniqueId());
-        if (saved == null) return;
-        PlayerInventory inventory = player.getInventory();
-        inventory.setItemInMainHand(saved[0] == null ? new ItemStack(Material.AIR) : saved[0]);
-        inventory.setItemInOffHand(saved[1] == null ? new ItemStack(Material.AIR) : saved[1]);
-        inventory.setArmorContents(new ItemStack[]{saved[2], saved[3], saved[4], saved[5]});
-        player.updateInventory();
-    }
-
-    private void hideFromViewer(Player viewer, Player hidden) {
-        if (viewer.equals(hidden)) return;
-        viewer.hidePlayer(this, hidden);
-        // Explicitly hide every equipment slot as well, including main hand and offhand.
+    private void hideEquipmentFromViewer(Player viewer, Player hidden) {
+        // Client-only empty equipment update; server inventory and slots remain untouched.
         for (EquipmentSlot slot : List.of(
                 EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
                 EquipmentSlot.FEET, EquipmentSlot.LEGS,
@@ -547,8 +492,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         }
     }
 
-    private void restoreEquipmentForViewer(Player viewer, Player hidden) {
+    private void hideFromViewer(Player viewer, Player hidden) {
         if (viewer.equals(hidden)) return;
+        viewer.hidePlayer(this, hidden);
+        hideEquipmentFromViewer(viewer, hidden);
+    }
+
+    private void restoreEquipmentForViewer(Player viewer, Player hidden) {
         for (EquipmentSlot slot : List.of(
                 EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
                 EquipmentSlot.FEET, EquipmentSlot.LEGS,
