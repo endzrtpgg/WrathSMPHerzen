@@ -457,21 +457,24 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             hideFromViewer(viewer, p);
         }
         hiddenPlayers.add(p.getUniqueId());
-        hideEquipmentFromViewer(p, p);
         wrathDarkPulse(p.getLocation());
         final int[] elapsed = {0};
         Bukkit.getScheduler().runTaskTimer(this, task -> {
             if (!p.isOnline() || !hiddenPlayers.contains(p.getUniqueId()) || elapsed[0] >= 1200) {
                 for (Player viewer : Bukkit.getOnlinePlayers()) {
-                    restoreEquipmentForViewer(viewer, p);
+                    if (!viewer.equals(p)) {
+                        viewer.showPlayer(this, p);
+                        restoreEquipmentForViewer(viewer, p);
+                    }
                 }
                 hiddenPlayers.remove(p.getUniqueId());
                 if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
                 task.cancel();
                 return;
             }
-            // Keep the real inventory intact; only send temporary empty equipment visuals to clients.
-            for (Player viewer : Bukkit.getOnlinePlayers()) hideFromViewer(viewer, p);
+            // Hide the entity for other players. Never send fake equipment to the player themselves:
+            // that also hides armor/items in their inventory screen.
+            for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) hideFromViewer(viewer, p);
             elapsed[0] += 10;
         }, 10L, 10L);
         p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – für andere Spieler inklusive Rüstung und Items."));
@@ -488,6 +491,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void hideFromViewer(Player viewer, Player hidden) {
+        if (viewer.equals(hidden)) return;
+        viewer.hidePlayer(this, hidden);
         hideEquipmentFromViewer(viewer, hidden);
     }
 
