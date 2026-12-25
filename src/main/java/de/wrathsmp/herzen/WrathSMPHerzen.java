@@ -40,6 +40,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private final Map<UUID, Sin> sinHearts = new HashMap<>();
     private final Map<UUID, Sin> symbols = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
+    private final Map<UUID, Long> lastAbilityInput = new HashMap<>();
     private final Set<UUID> hiddenPlayers = new HashSet<>();
     private File dataFile;
     private YamlConfiguration data;
@@ -354,6 +355,15 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Sin activeSymbol=symbols.get(p.getUniqueId());
         if(activeSymbol!=null) {
             if(!isMatchingSymbolBundle(held,activeSymbol)) return;
+            // Some clients/plugins can emit a second, different click action for one physical click.
+            // Ignore that duplicate so a right-click can never fall through into the left-click ability.
+            long inputNow = System.currentTimeMillis();
+            long previousInput = lastAbilityInput.getOrDefault(p.getUniqueId(), 0L);
+            if (inputNow - previousInput < 150L) {
+                e.setCancelled(true);
+                return;
+            }
+            lastAbilityInput.put(p.getUniqueId(), inputNow);
             switch (e.getAction()) {
                 case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> {
                     e.setCancelled(true);
