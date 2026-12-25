@@ -125,7 +125,16 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     @EventHandler public void onJoin(PlayerJoinEvent e) {
-        initialize(e.getPlayer()); updateDisplay(e.getPlayer()); schedulePack(e.getPlayer()); saveData();
+        Player joining = e.getPlayer();
+        initialize(joining);
+        updateDisplay(joining);
+        // A player who joins while someone is cloaked must not see that player's equipment either.
+        for (UUID hiddenId : new HashSet<>(hiddenPlayers)) {
+            Player hidden = Bukkit.getPlayer(hiddenId);
+            if (hidden != null && hidden.isOnline() && !hidden.equals(joining)) hideFromViewer(joining, hidden);
+        }
+        schedulePack(joining);
+        saveData();
     }
 
     @EventHandler public void onRespawn(PlayerRespawnEvent e) {
@@ -385,7 +394,11 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             case WRATH -> {
                 if(slot==1) swapWithTarget(p);
                 if(slot==2) wrathVeil(p);
-                if(slot==3) { p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,1)); p.sendMessage(msg("&5Dein Zorn entfesselt sich!")); }
+                if(slot==3) {
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,1));
+                    startFlameAura(p);
+                    p.sendMessage(msg("&5Dein Zorn entfesselt sich!"));
+                }
             }
             case GLUTTONY -> {
                 if(slot==1) p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,1200,1));
@@ -421,22 +434,62 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void wrathVeil(Player p) {
-        // Hide the complete player entity for every other online client. This also hides armor and held items.
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,1200,0,true,false,true));
-        for(Player viewer:Bukkit.getOnlinePlayers()) {
-            if(viewer.equals(p)) continue;
-            if(viewer.getWorld().equals(p.getWorld()) && viewer.getLocation().distanceSquared(p.getLocation())<=100)
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.equals(p)) continue;
+            if (viewer.getWorld().equals(p.getWorld()) && viewer.getLocation().distanceSquared(p.getLocation()) <= 100)
                 viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0,true,false,true));
-            viewer.hidePlayer(this,p);
+            hideFromViewer(viewer, p);
         }
         hiddenPlayers.add(p.getUniqueId());
-        Bukkit.getScheduler().runTaskLater(this,()->{
-            if(!p.isOnline()) { hiddenPlayers.remove(p.getUniqueId()); return; }
-            for(Player viewer:Bukkit.getOnlinePlayers()) if(!viewer.equals(p)) viewer.showPlayer(this,p);
-            hiddenPlayers.remove(p.getUniqueId());
-            p.removePotionEffect(PotionEffectType.INVISIBILITY);
-        },1200L);
-        p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – inklusive Rüstung und gehaltenen Items."));
+        wrathDarkPulse(p.getLocation());
+        final int[] elapsed = {0};
+        Bukkit.getScheduler().runTaskTimer(this, task -> {
+            if (!p.isOnline() || !hiddenPlayers.contains(p.getUniqueId()) || elapsed[0] >= 1200) {
+                for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) viewer.showPlayer(this, p);
+                hiddenPlayers.remove(p.getUniqueId());
+                if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
+                task.cancel();
+                return;
+            }
+            // Re-apply hide state in case another plugin reveals the player during the cloak.
+            for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) hideFromViewer(viewer, p);
+            elapsed[0] += 10;
+        }, 10L, 10L);
+        p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – für andere Spieler inklusive Rüstung und Items."));
+    }
+
+    private void hideFromViewer(Player viewer, Player hidden) {
+        if (!viewer.equals(hidden)) viewer.hidePlayer(this, hidden);
+    }
+
+    private void startFlameAura(Player player) {
+        final int[] elapsed = {0};
+        Bukkit.getScheduler().runTaskTimer(this, task -> {
+            if (!player.isOnline() || elapsed[0] >= 1200) {
+                task.cancel();
+                return;
+            }
+            Location center = player.getLocation().add(0, 0.9, 0);
+            player.getWorld().spawnParticle(Particle.FLAME, center, 8, 0.45, 0.65, 0.45, 0.015);
+            elapsed[0] += 5;
+        }, 0L, 5L);
+    }
+
+    private void wrathDarkPulse(Location origin) {
+        World world = origin.getWorld();
+        if (world == null) return;
+        Location center = origin.clone().add(0, 1, 0);
+        Particle.DustOptions black = new Particle.DustOptions(Color.fromRGB(18, 12, 28), 1.8f);
+        Particle.DustOptions purple = new Particle.DustOptions(Color.fromRGB(145, 35, 220), 1.5f);
+        for (int i = 0; i < 96; i++) {
+            double angle = Math.PI * 2 * i / 48.0;
+            double radius = 0.45 + (i % 3) * 0.22;
+            Location point = center.clone().add(Math.cos(angle) * radius, (i % 8) * 0.22 - 0.7, Math.sin(angle) * radius);
+            world.spawnParticle(Particle.DUST, point, 1, 0.04, 0.05, 0.04, 0,
+                    (i % 2 == 0) ? black : purple);
+        }
+        world.spawnParticle(Particle.SMOKE, center, 28, 0.55, 0.8, 0.55, 0.025);
     }
 
     private void swapWithTarget(Player p) {
@@ -449,7 +502,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         } else {
             p.teleport(to);
         }
-        p.getWorld().spawnParticle(Particle.PORTAL,from.add(0,1,0),30,.4,.6,.4,.1);
+        wrathDarkPulse(from);
+        wrathDarkPulse(to);
     }
 
     private Entity findProjectile(Player p,double range) {
