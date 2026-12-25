@@ -76,7 +76,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         loadData();
         getServer().getPluginManager().registerEvents(this, this);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            initialize(p); updateDisplay(p); sendPack(p);
+            initialize(p); updateDisplay(p); schedulePack(p);
         }
         getLogger().info("WrathSMPHerzen mit sieben Sünden wurde aktiviert.");
     }
@@ -125,7 +125,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     @EventHandler public void onJoin(PlayerJoinEvent e) {
-        initialize(e.getPlayer()); updateDisplay(e.getPlayer()); sendPack(e.getPlayer()); saveData();
+        initialize(e.getPlayer()); updateDisplay(e.getPlayer()); schedulePack(e.getPlayer()); saveData();
     }
 
     @EventHandler public void onRespawn(PlayerRespawnEvent e) {
@@ -189,8 +189,18 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private static final String RESOURCE_PACK_URL =
             "https://raw.githubusercontent.com/endzrtpgg/WrathSMPHerzen/main/WrathSMPHerzen-ResourcePack.zip?v=heart-fix-5";
 
+    private void schedulePack(Player player) {
+        // Wait until the proxy/server switch has settled before showing the resource-pack prompt.
+        if (!getConfig().getBoolean("resource-pack.enabled", true)) return;
+        UUID playerId = player.getUniqueId();
+        long delay = Math.max(0L, getConfig().getLong("resource-pack.delay-ticks", 40L));
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            Player online = Bukkit.getPlayer(playerId);
+            if (online != null && online.isOnline()) sendPack(online);
+        }, delay);
+    }
+
     private void sendPack(Player p) {
-        // Server owners can disable automatic resource-pack delivery in config.yml.
         if (!getConfig().getBoolean("resource-pack.enabled", true)) return;
         p.setResourcePack(RESOURCE_PACK_URL, (byte[]) null,
                 Component.text("WrathSMP Herzen – Custom Hearts"), true);
