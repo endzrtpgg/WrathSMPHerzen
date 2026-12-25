@@ -5,6 +5,8 @@ starting-hearts: 2
 # true = send the pack; false = do not send the pack.
 resource-pack:
   enabled: true
+  # Wait this many ticks after joining before showing the pack prompt (40 ticks = 2 seconds).
+  delay-ticks: 40
 
 # Cooldown applied individually to each of the three active abilities.
 abilities:
