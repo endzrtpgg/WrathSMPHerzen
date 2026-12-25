@@ -405,9 +405,10 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
                 if(slot==1) swapWithTarget(p);
                 if(slot==2) wrathVeil(p);
                 if(slot==3) {
-                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,1));
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,1200,3));
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION,1200,4));
                     startFlameAura(p);
-                    p.sendMessage(msg("&5Dein Zorn entfesselt sich!"));
+                    p.sendMessage(msg("&5Dein Zorn entfesselt sich! Stärke IV und 10 goldene Extraherzen für 60 Sekunden!"));
                 }
             }
             case GLUTTONY -> {
@@ -456,7 +457,12 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         final int[] elapsed = {0};
         Bukkit.getScheduler().runTaskTimer(this, task -> {
             if (!p.isOnline() || !hiddenPlayers.contains(p.getUniqueId()) || elapsed[0] >= 1200) {
-                for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) viewer.showPlayer(this, p);
+                for (Player viewer : Bukkit.getOnlinePlayers()) {
+                    if (!viewer.equals(p)) {
+                        viewer.showPlayer(this, p);
+                        restoreEquipmentForViewer(viewer, p);
+                    }
+                }
                 hiddenPlayers.remove(p.getUniqueId());
                 if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
                 task.cancel();
@@ -470,7 +476,27 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void hideFromViewer(Player viewer, Player hidden) {
-        if (!viewer.equals(hidden)) viewer.hidePlayer(this, hidden);
+        if (viewer.equals(hidden)) return;
+        viewer.hidePlayer(this, hidden);
+        // Explicitly hide every equipment slot as well, including main hand and offhand.
+        for (EquipmentSlot slot : List.of(
+                EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
+                EquipmentSlot.FEET, EquipmentSlot.LEGS,
+                EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
+            viewer.sendEquipmentChange(hidden, slot, new ItemStack(Material.AIR));
+        }
+    }
+
+    private void restoreEquipmentForViewer(Player viewer, Player hidden) {
+        if (viewer.equals(hidden)) return;
+        for (EquipmentSlot slot : List.of(
+                EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
+                EquipmentSlot.FEET, EquipmentSlot.LEGS,
+                EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
+            ItemStack equipment = hidden.getEquipment().getItem(slot);
+            viewer.sendEquipmentChange(hidden, slot,
+                    equipment == null ? new ItemStack(Material.AIR) : equipment);
+        }
     }
 
     private void startFlameAura(Player player) {
@@ -576,7 +602,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             case WRATH -> switch (slot) {
                 case 1 -> "Tauscht Position mit anvisiertem Spieler/Projektil (16 Blöcke).";
                 case 2 -> "Wird 60 Sekunden unsichtbar, inklusive Rüstung und Items; nahe Spieler werden kurz geblendet.";
-                default -> "Erhält 60 Sekunden Stärke II.";
+                default -> "Erhält 60 Sekunden Stärke IV und 10 goldene Extraherzen.";
             };
             case GLUTTONY -> switch (slot) {
                 case 1 -> "Erhält 60 Sekunden Regeneration II.";
