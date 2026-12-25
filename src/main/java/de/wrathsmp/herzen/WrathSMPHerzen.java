@@ -132,11 +132,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         Player joining = e.getPlayer();
         initialize(joining);
         updateDisplay(joining);
-        // A player who joins while someone is cloaked must not see that player's equipment either.
-        for (UUID hiddenId : new HashSet<>(hiddenPlayers)) {
-            Player hidden = Bukkit.getPlayer(hiddenId);
-            if (hidden != null && hidden.isOnline() && !hidden.equals(joining)) hideFromViewer(joining, hidden);
-        }
         schedulePack(joining);
         saveData();
     }
@@ -449,62 +444,20 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     }
 
     private void wrathVeil(Player p) {
+        // Vanilla invisibility hides the player model but deliberately leaves armor
+        // and held items visible. Do not hide the entity or send fake equipment packets.
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,1200,0,true,false,true));
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (viewer.equals(p)) continue;
-            if (viewer.getWorld().equals(p.getWorld()) && viewer.getLocation().distanceSquared(p.getLocation()) <= 100)
+            if (!viewer.equals(p) && viewer.getWorld().equals(p.getWorld())
+                    && viewer.getLocation().distanceSquared(p.getLocation()) <= 100) {
                 viewer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,100,0,true,false,true));
-            hideFromViewer(viewer, p);
-        }
-        hiddenPlayers.add(p.getUniqueId());
-        wrathDarkPulse(p.getLocation());
-        final int[] elapsed = {0};
-        Bukkit.getScheduler().runTaskTimer(this, task -> {
-            if (!p.isOnline() || !hiddenPlayers.contains(p.getUniqueId()) || elapsed[0] >= 1200) {
-                for (Player viewer : Bukkit.getOnlinePlayers()) {
-                    if (!viewer.equals(p)) {
-                        viewer.showPlayer(this, p);
-                        restoreEquipmentForViewer(viewer, p);
-                    }
-                }
-                hiddenPlayers.remove(p.getUniqueId());
-                if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
-                task.cancel();
-                return;
             }
-            // Hide the entity for other players. Never send fake equipment to the player themselves:
-            // that also hides armor/items in their inventory screen.
-            for (Player viewer : Bukkit.getOnlinePlayers()) if (!viewer.equals(p)) hideFromViewer(viewer, p);
-            elapsed[0] += 10;
-        }, 10L, 10L);
-        p.sendMessage(msg("&5Du bist 60 Sekunden unsichtbar – für andere Spieler inklusive Rüstung und Items."));
-    }
-
-    private void hideEquipmentFromViewer(Player viewer, Player hidden) {
-        // Client-only empty equipment update; server inventory and slots remain untouched.
-        for (EquipmentSlot slot : List.of(
-                EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
-                EquipmentSlot.FEET, EquipmentSlot.LEGS,
-                EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
-            viewer.sendEquipmentChange(hidden, slot, new ItemStack(Material.AIR));
         }
-    }
-
-    private void hideFromViewer(Player viewer, Player hidden) {
-        if (viewer.equals(hidden)) return;
-        viewer.hidePlayer(this, hidden);
-        hideEquipmentFromViewer(viewer, hidden);
-    }
-
-    private void restoreEquipmentForViewer(Player viewer, Player hidden) {
-        for (EquipmentSlot slot : List.of(
-                EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
-                EquipmentSlot.FEET, EquipmentSlot.LEGS,
-                EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
-            ItemStack equipment = hidden.getEquipment().getItem(slot);
-            viewer.sendEquipmentChange(hidden, slot,
-                    equipment == null ? new ItemStack(Material.AIR) : equipment);
-        }
+        wrathDarkPulse(p.getLocation());
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (p.isOnline()) p.removePotionEffect(PotionEffectType.INVISIBILITY);
+        }, 1200L);
+        p.sendMessage(msg("&5Dein Skin ist 60 Sekunden unsichtbar – Rüstung und gehaltene Items bleiben sichtbar."));
     }
 
     private void startFlameAura(Player player) {
@@ -609,7 +562,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         return switch (sin) {
             case WRATH -> switch (slot) {
                 case 1 -> "Tauscht Position mit anvisiertem Spieler/Projektil (16 Blöcke).";
-                case 2 -> "Wird 60 Sekunden unsichtbar, inklusive Rüstung und Items; nahe Spieler werden kurz geblendet.";
+                case 2 -> "Macht den Skin 60 Sekunden unsichtbar; Rüstung und gehaltene Items bleiben sichtbar.";
                 default -> "Erhält 60 Sekunden Stärke IV und 10 goldene Extraherzen.";
             };
             case GLUTTONY -> switch (slot) {
