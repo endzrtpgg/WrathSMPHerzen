@@ -409,11 +409,10 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             for (World world : Bukkit.getWorlds()) for (Entity entity : new ArrayList<>(world.getEntities())) {
                 if (entity instanceof ArmorStand stand && isDomeAnchor(stand)
                         && target.getUniqueId().equals(domeOwner(stand))) {
-                    removeDome(stand, false); count++;
+                    removeDome(stand, true); count++;
                 }
             }
-            giveDome(target);
-            sender.sendMessage(msg("&a" + count + " DisplayCases von " + target.getName() + " entfernt; eine leere Case zurückgegeben."));
+            sender.sendMessage(msg("&a" + count + " DisplayCases von " + target.getName() + " entfernt und zurückgegeben."));
         }
     }
 
