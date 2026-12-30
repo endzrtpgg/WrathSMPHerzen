@@ -601,6 +601,11 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                         && entity.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE));
         if (hit == null || hit.getHitEntity() == null) return;
         event.setCancelled(true);
+        // Only diamond/netherite pickaxes may start the long mining action.
+        // Without this guard, punching the display accidentally started a 9.5s
+        // timer that removed the case even when the tool was not valid.
+        Material heldType = player.getInventory().getItemInMainHand().getType();
+        if (heldType != Material.DIAMOND_PICKAXE && heldType != Material.NETHERITE_PICKAXE) return;
         UUID id = player.getUniqueId();
         if (domeMiningTasks.containsKey(id)) return;
         Location hitAt = hit.getHitEntity().getLocation();
