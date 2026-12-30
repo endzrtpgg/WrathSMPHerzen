@@ -25,6 +25,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -571,6 +572,41 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                 }
                 giveDome(player);
             }
+        }
+    }
+
+    @EventHandler public void onDisplayCaseSwing(PlayerAnimationEvent event) {
+        Player player = event.getPlayer();
+        var hit = player.getWorld().rayTraceEntities(player.getEyeLocation(), player.getEyeLocation().getDirection(),
+                5.0, 0.45, entity -> entity instanceof BlockDisplay
+                        && entity.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE));
+        if (hit == null || hit.getHitEntity() == null) return;
+        Location hitAt = hit.getHitEntity().getLocation();
+        ArmorStand anchor = hitAt.getWorld().getNearbyEntities(hitAt, 1.8, 1.8, 1.8).stream()
+                .filter(entity -> entity instanceof ArmorStand)
+                .map(entity -> (ArmorStand) entity)
+                .filter(this::isDomeAnchor).findFirst().orElse(null);
+        if (anchor == null) return;
+        event.setCancelled(true);
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        boolean properPickaxe = tool.getType() == Material.DIAMOND_PICKAXE
+                || tool.getType() == Material.NETHERITE_PICKAXE;
+        ItemDisplay displayed = domeItemDisplay(anchor);
+        ItemStack bundle = displayed == null || displayed.getItemStack() == null
+                || displayed.getItemStack().getType() == Material.AIR ? null : displayed.getItemStack().clone();
+        if (properPickaxe) {
+            removeDome(anchor, false);
+            giveDome(player);
+            if (bundle != null) {
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(bundle);
+                leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            }
+            player.sendMessage(msg("&aDisplayCase abgebaut. Case und ausgestelltes Bundle zurückerhalten."));
+            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.9f);
+        } else {
+            removeDome(anchor, false);
+            player.sendMessage(msg("&cDie DisplayCase ist zerbrochen. Nur eine Diamant- oder Netherite-Spitzhacke baut sie sicher ab."));
+            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.7f);
         }
     }
 
