@@ -14,7 +14,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.BlockDisplay;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.ItemDisplay;
 import org.joml.AxisAngle4f;
@@ -377,7 +377,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         meta.lore(List.of(Component.text("Platziere eine DisplayCase.", NamedTextColor.GRAY),
                 Component.text("Rechtsklick: Special-Bundle einsetzen/entnehmen.", NamedTextColor.GRAY),
                 Component.text("Schleichen + Rechtsklick: leere Case aufnehmen.", NamedTextColor.GRAY)));
-        meta.setItemModel(NamespacedKey.fromString("wrathsmp:display_case"));
         meta.getPersistentDataContainer().set(domeItemKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
@@ -648,7 +647,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         domeMiningTasks.put(id, task);
     }
 
-    @EventHandler public void onDomeEntityInteract(PlayerInteractAtEntityEvent e) {
+    @EventHandler public void onDomeEntityInteract(PlayerInteractEntityEvent e) {
         if (!(e.getRightClicked() instanceof ArmorStand anchor) || !isDomeAnchor(anchor)) return;
         e.setCancelled(true);
         Player player = e.getPlayer();
