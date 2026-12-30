@@ -7,6 +7,14 @@ import org.bukkit.*;
 import org.bukkit.BanList;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.block.BlockFace;
+import org.bukkit.event.block.Action;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.ItemDisplay;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -32,7 +40,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
-public final class WrathSMPHerzen extends JavaPlugin implements Listener {
+public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCompleter {
     private static final String RED_GLYPH = "\uE000";
     private static final String GRAY_GLYPH = "\uE002";
     private final Map<UUID, Integer> hearts = new HashMap<>();
@@ -45,7 +53,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private final Set<UUID> hiddenPlayers = new HashSet<>();
     private File dataFile;
     private YamlConfiguration data;
-    private NamespacedKey bundleKey;
+    private NamespacedKey bundleKey, domeItemKey, domeAnchorKey, domeDisplayKey;
 
     private enum Sin {
         WRATH("Wrath", "Zorn", "Lila", NamedTextColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
@@ -75,6 +83,10 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     @Override public void onEnable() {
         saveDefaultConfig();
         bundleKey = new NamespacedKey(this, "sin_bundle");
+        domeItemKey = new NamespacedKey(this, "glass_dome_item");
+        domeAnchorKey = new NamespacedKey(this, "glass_dome_anchor");
+        domeDisplayKey = new NamespacedKey(this, "glass_dome_display");
+        Objects.requireNonNull(getCommand("glaskuppel")).setTabCompleter(this);
         loadData();
         getServer().getPluginManager().registerEvents(this, this);
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -232,6 +244,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
             case "sinbundle" -> bundleCommand(sender,a);
             case "symbol" -> symbolCommand(sender,a);
             case "unban" -> unbanCommand(sender,a);
+            case "glaskuppel" -> glassDomeCommand(sender,a);
             default -> { return false; }
         }
         return true;
@@ -347,8 +360,116 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
         playAscension(p, bundle); saveData();
     }
 
+
+    private ItemStack createGlassDomeItem() {
+        ItemStack item = new ItemStack(Material.GLASS);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("Glaskuppel", NamedTextColor.AQUA));
+        meta.lore(List.of(Component.text("Platziere eine Vitrine für ein Special-Bundle.", NamedTextColor.GRAY),
+                Component.text("Rechtsklick auf die Kuppel: Bundle einsetzen.", NamedTextColor.GRAY)));
+        meta.getPersistentDataContainer().set(domeItemKey, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void glassDomeCommand(CommandSender sender, String[] args) {
+        if (args.length != 2 || !args[0].equalsIgnoreCase("give")) {
+            sender.sendMessage(msg("&c/GlasKuppel give <spieler>")); return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) { sender.sendMessage(msg("&cDer Spieler muss online sein.")); return; }
+        Map<Integer, ItemStack> leftovers = target.getInventory().addItem(createGlassDomeItem());
+        leftovers.values().forEach(item -> target.getWorld().dropItemNaturally(target.getLocation(), item));
+        sender.sendMessage(msg("&aGlaskuppel an &e" + target.getName() + " &agegeben."));
+    }
+
+    private boolean isDomeItem(ItemStack item) {
+        return item != null && item.hasItemMeta()
+                && item.getItemMeta().getPersistentDataContainer().has(domeItemKey, PersistentDataType.BYTE);
+    }
+
+    private ArmorStand findDomeAnchor(Location location) {
+        return location.getWorld().getNearbyEntities(location, 4, 4, 4).stream()
+                .filter(entity -> entity instanceof ArmorStand).map(entity -> (ArmorStand) entity)
+                .filter(stand -> stand.getPersistentDataContainer().has(domeAnchorKey, PersistentDataType.BYTE))
+                .min(Comparator.comparingDouble(stand -> stand.getLocation().distanceSquared(location))).orElse(null);
+    }
+
+    private void placeGlassDome(Player player, Block clicked, BlockFace face) {
+        Block base = clicked.getRelative(face);
+        World world = player.getWorld();
+        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) {
+            if (!world.getBlockAt(base.getX()+x,base.getY(),base.getZ()+z).getType().isAir()) {
+                player.sendMessage(msg("&cHier ist nicht genug Platz für die Glaskuppel.")); return;
+            }
+            for (int y=1; y<=3; y++) if (!world.getBlockAt(base.getX()+x,base.getY()+y,base.getZ()+z).getType().isAir()) {
+                player.sendMessage(msg("&cHier ist nicht genug Platz für die Glaskuppel.")); return;
+            }
+        }
+        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) {
+            world.getBlockAt(base.getX()+x,base.getY(),base.getZ()+z).setType(Material.POLISHED_BLACKSTONE,false);
+            for (int y=1; y<=3; y++) {
+                if (Math.abs(x)==1 || Math.abs(z)==1 || y==3)
+                    world.getBlockAt(base.getX()+x,base.getY()+y,base.getZ()+z).setType(Material.GLASS,false);
+            }
+        }
+        Location center = new Location(world,base.getX()+0.5,base.getY()+1.15,base.getZ()+0.5);
+        ArmorStand anchor = world.spawn(center,ArmorStand.class,stand -> {
+            stand.setInvisible(true); stand.setMarker(true); stand.setGravity(false); stand.setInvulnerable(true);
+            stand.setPersistent(true);
+            stand.getPersistentDataContainer().set(domeAnchorKey,PersistentDataType.BYTE,(byte)1);
+        });
+        ItemDisplay display = world.spawn(center.clone().add(0,0.9,0),ItemDisplay.class,entity -> {
+            entity.setItemStack(new ItemStack(Material.AIR));
+            entity.setBillboard(Display.Billboard.FIXED);
+            entity.setPersistent(true);
+            entity.getPersistentDataContainer().set(domeDisplayKey,PersistentDataType.BYTE,(byte)1);
+        });
+        anchor.addPassenger(display);
+        player.getInventory().getItemInMainHand().subtract(1);
+        player.sendMessage(msg("&aGlaskuppel platziert! Rechtsklick mit einem Special-Bundle, um es einzusetzen."));
+    }
+
+    private void insertBundle(Player player, ArmorStand anchor, ItemStack bundle) {
+        String raw=bundle.getItemMeta().getPersistentDataContainer().get(bundleKey,PersistentDataType.STRING);
+        Sin sin=raw==null?null:Sin.parse(raw);
+        if (sin==null) return;
+        ItemDisplay display=anchor.getWorld().getNearbyEntities(anchor.getLocation(),2,2,2).stream()
+                .filter(entity -> entity instanceof ItemDisplay).map(entity -> (ItemDisplay)entity)
+                .filter(entity -> entity.getPersistentDataContainer().has(domeDisplayKey,PersistentDataType.BYTE))
+                .findFirst().orElse(null);
+        if (display==null) return;
+        if (display.getItemStack()!=null && display.getItemStack().getType()!=Material.AIR) {
+            player.sendMessage(msg("&cIn dieser Glaskuppel ist bereits ein Bundle.")); return;
+        }
+        display.setItemStack(bundle.clone());
+        display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+        bundle.subtract(1);
+        player.playSound(anchor.getLocation(),Sound.BLOCK_AMETHYST_BLOCK_CHIME,1f,1.25f);
+        player.sendMessage(msg("&d"+sin.english+"-Bundle schwebt jetzt in der Glaskuppel."));
+        Bukkit.getScheduler().runTaskTimer(this,task -> {
+            if (!display.isValid() || display.getItemStack()==null || display.getItemStack().getType()==Material.AIR) {
+                task.cancel(); return;
+            }
+            display.setRotation(display.getLocation().getYaw()+3f,0f);
+        },1L,1L);
+    }
+
     @EventHandler public void onInteract(PlayerInteractEvent e) {
         if(e.getHand()!=EquipmentSlot.HAND) return;
+        Player p=e.getPlayer();
+        if (e.getAction()==Action.RIGHT_CLICK_BLOCK && e.getClickedBlock()!=null) {
+            ItemStack heldNow=p.getInventory().getItemInMainHand();
+            if (isDomeItem(heldNow)) {
+                e.setCancelled(true); placeGlassDome(p,e.getClickedBlock(),e.getBlockFace()); return;
+            }
+            ArmorStand anchor=findDomeAnchor(e.getClickedBlock().getLocation().add(0.5,0.5,0.5));
+            if (anchor!=null && heldNow.hasItemMeta()
+                    && heldNow.getItemMeta().getPersistentDataContainer().has(bundleKey,PersistentDataType.STRING)) {
+                e.setCancelled(true); insertBundle(p,anchor,heldNow); return;
+            }
+        }
+
         Player p=e.getPlayer();
         ItemStack held=p.getInventory().getItemInMainHand();
         Sin activeSymbol=symbols.get(p.getUniqueId());
@@ -635,6 +756,44 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener {
     private void pulse(Player p,Sin sin) {
         spawnSinParticle(p.getWorld(), sin, p.getLocation().add(0,1,0), 35, .5, .7, .5);
         p.getWorld().playSound(p.getLocation(),sin.sound,1f,1f);
+    }
+
+
+    @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        String cmd=command.getName().toLowerCase(Locale.ROOT);
+        if (cmd.equals("glaskuppel")) {
+            if (args.length==1) return "give".startsWith(args[0].toLowerCase(Locale.ROOT))?List.of("give"):List.of();
+            if (args.length==2 && args[0].equalsIgnoreCase("give")) {
+                String prefix=args[1].toLowerCase(Locale.ROOT);
+                return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                        .filter(n->n.toLowerCase(Locale.ROOT).startsWith(prefix)).sorted().toList();
+            }
+            return List.of();
+        }
+        if (args.length==1) {
+            List<String> choices=switch(cmd) {
+                case "heart" -> List.of("set","give","remove");
+                case "sinheart" -> List.of("give","set","remove");
+                case "sinbundle" -> List.of("give");
+                case "symbol" -> List.of("reset");
+                case "unban" -> { List<String> n=new ArrayList<>(Bukkit.getBanList(BanList.Type.NAME).getBanEntries().stream().map(entry->entry.getTarget()).toList()); n.add("all"); yield n; }
+                default -> List.of();
+            };
+            String prefix=args[0].toLowerCase(Locale.ROOT);
+            return choices.stream().filter(v->v.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+        }
+        if (args.length==2 && Set.of("heart","sinheart","sinbundle","symbol").contains(cmd)) {
+            String prefix=args[1].toLowerCase(Locale.ROOT);
+            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                    .filter(n->n.toLowerCase(Locale.ROOT).startsWith(prefix)).sorted().toList();
+        }
+        if (args.length==3 && (cmd.equals("sinheart")||cmd.equals("sinbundle"))) {
+            String prefix=args[2].toLowerCase(Locale.ROOT);
+            return Arrays.stream(Sin.values()).map(s->s.name().toLowerCase(Locale.ROOT))
+                    .filter(n->n.startsWith(prefix)).toList();
+        }
+        if (args.length==3 && cmd.equals("heart")) return List.of("0","1","2");
+        return List.of();
     }
 
     @EventHandler public void onDamage(EntityDamageByEntityEvent e) {
