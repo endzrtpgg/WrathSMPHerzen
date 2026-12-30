@@ -479,7 +479,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             spawnCasePart(world, base.clone().add(0.46, y, 0), glass, bar, bar, 0.92f);
         }
         ArmorStand anchor = world.spawn(base.clone().add(0, 0.28, 0), ArmorStand.class, stand -> {
-            stand.setInvisible(true); stand.setMarker(true); stand.setGravity(false); stand.setInvulnerable(true);
+            stand.setInvisible(true); stand.setMarker(false); stand.setSmall(true); stand.setCollidable(false); stand.setGravity(false); stand.setInvulnerable(true);
             stand.setPersistent(true);
             stand.getPersistentDataContainer().set(domeAnchorKey, PersistentDataType.BYTE, (byte) 1);
             stand.getPersistentDataContainer().set(domeOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
@@ -578,11 +578,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             ItemStack heldNow=p.getInventory().getItemInMainHand();
             if (isDomeItem(heldNow)) {
                 e.setCancelled(true); placeGlassDome(p,e.getClickedBlock(),e.getBlockFace()); return;
-            }
-            ArmorStand anchor=findDomeAnchor(e.getClickedBlock().getLocation().add(0.5,0.5,0.5));
-            if (anchor!=null && heldNow.hasItemMeta()
-                    && heldNow.getItemMeta().getPersistentDataContainer().has(bundleKey,PersistentDataType.STRING)) {
-                e.setCancelled(true); insertBundle(p,anchor,heldNow); return;
             }
         }
 
@@ -880,7 +875,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             if (args.length==1) return List.of("give", "remove").stream().filter(v -> v.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
             if (args.length==2 && args[0].equalsIgnoreCase("give")) {
                 String prefix=args[1].toLowerCase(Locale.ROOT);
-                return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                return java.util.stream.Stream.concat(Bukkit.getOnlinePlayers().stream().map(Player::getName), java.util.stream.Stream.of("@a"))
                         .filter(n->n.toLowerCase(Locale.ROOT).startsWith(prefix)).sorted().toList();
             }
             return List.of();
