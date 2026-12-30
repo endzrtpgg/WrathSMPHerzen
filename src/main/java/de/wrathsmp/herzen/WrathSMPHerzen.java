@@ -7,6 +7,7 @@ import org.bukkit.*;
 import org.bukkit.BanList;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.block.Block;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.block.Action;
