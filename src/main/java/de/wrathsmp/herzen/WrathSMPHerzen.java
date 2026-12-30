@@ -12,6 +12,8 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.block.Action;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.ItemDisplay;
 import org.joml.AxisAngle4f;
@@ -54,7 +56,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
     private final Set<UUID> hiddenPlayers = new HashSet<>();
     private File dataFile;
     private YamlConfiguration data;
-    private NamespacedKey bundleKey, domeItemKey, domeAnchorKey, domeDisplayKey;
+    private NamespacedKey bundleKey, domeItemKey, domeAnchorKey, domeDisplayKey, domeOwnerKey;
 
     private enum Sin {
         WRATH("Wrath", "Zorn", "Lila", NamedTextColor.LIGHT_PURPLE, Material.PURPLE_BUNDLE, Sound.ITEM_FIRECHARGE_USE, Particle.FLAME),
@@ -87,6 +89,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         domeItemKey = new NamespacedKey(this, "glass_dome_item");
         domeAnchorKey = new NamespacedKey(this, "glass_dome_anchor");
         domeDisplayKey = new NamespacedKey(this, "glass_dome_display");
+        domeOwnerKey = new NamespacedKey(this, "glass_dome_owner");
         Objects.requireNonNull(getCommand("glaskuppel")).setTabCompleter(this);
         loadData();
         getServer().getPluginManager().registerEvents(this, this);
@@ -365,23 +368,58 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
     private ItemStack createGlassDomeItem() {
         ItemStack item = new ItemStack(Material.GLASS);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(Component.text("Glaskuppel", NamedTextColor.AQUA));
-        meta.lore(List.of(Component.text("Platziere eine Vitrine für ein Special-Bundle.", NamedTextColor.GRAY),
-                Component.text("Rechtsklick auf die Kuppel: Bundle einsetzen.", NamedTextColor.GRAY)));
+        meta.displayName(Component.text("DisplayCase", NamedTextColor.AQUA));
+        meta.lore(List.of(Component.text("Platziere eine DisplayCase.", NamedTextColor.GRAY),
+                Component.text("Rechtsklick: Special-Bundle einsetzen/entnehmen.", NamedTextColor.GRAY),
+                Component.text("Schleichen + Rechtsklick: leere Case aufnehmen.", NamedTextColor.GRAY)));
         meta.getPersistentDataContainer().set(domeItemKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
     }
 
     private void glassDomeCommand(CommandSender sender, String[] args) {
-        if (args.length != 2 || !args[0].equalsIgnoreCase("give")) {
-            sender.sendMessage(msg("&c/GlasKuppel give <spieler>")); return;
+        if (args.length != 2 || !(args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))) {
+            sender.sendMessage(msg("&c/glasskuppel <give|remove> <spieler|@a>")); return;
+        }
+        boolean remove = args[0].equalsIgnoreCase("remove");
+        if (args[1].equalsIgnoreCase("@a")) {
+            if (!remove) {
+                for (Player target : Bukkit.getOnlinePlayers()) giveDome(target);
+                sender.sendMessage(msg("&aJeder Online-Spieler hat eine DisplayCase erhalten."));
+            } else {
+                int count = 0;
+                for (World world : Bukkit.getWorlds()) for (Entity entity : new ArrayList<>(world.getEntities())) {
+                    if (entity instanceof ArmorStand stand && isDomeAnchor(stand)) {
+                        UUID owner = domeOwner(stand);
+                        removeDome(stand, owner != null);
+                        count++;
+                    }
+                }
+                sender.sendMessage(msg("&a" + count + " DisplayCases entfernt; Besitzer erhalten ihre leere Case zurück, sofern online."));
+            }
+            return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
-        if (target == null) { sender.sendMessage(msg("&cDer Spieler muss online sein.")); return; }
+        if (target == null) { sender.sendMessage(msg("&cSpieler muss online sein.")); return; }
+        if (!remove) {
+            giveDome(target);
+            sender.sendMessage(msg("&aDisplayCase an &e" + target.getName() + " &agegeben."));
+        } else {
+            int count = 0;
+            for (World world : Bukkit.getWorlds()) for (Entity entity : new ArrayList<>(world.getEntities())) {
+                if (entity instanceof ArmorStand stand && isDomeAnchor(stand)
+                        && target.getUniqueId().equals(domeOwner(stand))) {
+                    removeDome(stand, false); count++;
+                }
+            }
+            giveDome(target);
+            sender.sendMessage(msg("&a" + count + " DisplayCases von " + target.getName() + " entfernt; eine leere Case zurückgegeben."));
+        }
+    }
+
+    private void giveDome(Player target) {
         Map<Integer, ItemStack> leftovers = target.getInventory().addItem(createGlassDomeItem());
         leftovers.values().forEach(item -> target.getWorld().dropItemNaturally(target.getLocation(), item));
-        sender.sendMessage(msg("&aGlaskuppel an &e" + target.getName() + " &agegeben."));
     }
 
     private boolean isDomeItem(ItemStack item) {
@@ -389,71 +427,148 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                 && item.getItemMeta().getPersistentDataContainer().has(domeItemKey, PersistentDataType.BYTE);
     }
 
-    private ArmorStand findDomeAnchor(Location location) {
-        return location.getWorld().getNearbyEntities(location, 4, 4, 4).stream()
-                .filter(entity -> entity instanceof ArmorStand).map(entity -> (ArmorStand) entity)
-                .filter(stand -> stand.getPersistentDataContainer().has(domeAnchorKey, PersistentDataType.BYTE))
-                .min(Comparator.comparingDouble(stand -> stand.getLocation().distanceSquared(location))).orElse(null);
+    private boolean isDomeAnchor(ArmorStand stand) {
+        return stand.getPersistentDataContainer().has(domeAnchorKey, PersistentDataType.BYTE);
+    }
+
+    private UUID domeOwner(ArmorStand stand) {
+        String raw = stand.getPersistentDataContainer().get(domeOwnerKey, PersistentDataType.STRING);
+        try { return raw == null ? null : UUID.fromString(raw); } catch (IllegalArgumentException ex) { return null; }
+    }
+
+    private ItemDisplay domeItemDisplay(ArmorStand anchor) {
+        return anchor.getWorld().getNearbyEntities(anchor.getLocation(), 1.5, 1.5, 1.5).stream()
+                .filter(entity -> entity instanceof ItemDisplay)
+                .map(entity -> (ItemDisplay) entity)
+                .filter(entity -> entity.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE))
+                .findFirst().orElse(null);
+    }
+
+    private void spawnCasePart(World world, Location at, Material material, float sx, float sy, float sz) {
+        world.spawn(at, BlockDisplay.class, display -> {
+            display.setBlock(material.createBlockData());
+            display.setPersistent(true);
+            display.setTransformation(new org.bukkit.util.Transformation(
+                    new Vector3f(-sx / 2f, -sy / 2f, -sz / 2f),
+                    new AxisAngle4f(0, 0, 1, 0), new Vector3f(sx, sy, sz),
+                    new AxisAngle4f(0, 0, 1, 0)));
+            display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
+        });
     }
 
     private void placeGlassDome(Player player, Block clicked, BlockFace face) {
-        Block base = clicked.getRelative(face);
+        Block target = clicked.getRelative(face);
+        Location base = new Location(player.getWorld(), target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+        if (!target.getType().isAir() || !target.getRelative(BlockFace.UP).getType().isAir()) {
+            player.sendMessage(msg("&cHier ist kein Platz für die DisplayCase.")); return;
+        }
         World world = player.getWorld();
-        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) {
-            if (!world.getBlockAt(base.getX()+x,base.getY(),base.getZ()+z).getType().isAir()) {
-                player.sendMessage(msg("&cHier ist nicht genug Platz für die Glaskuppel.")); return;
-            }
-            for (int y=1; y<=3; y++) if (!world.getBlockAt(base.getX()+x,base.getY()+y,base.getZ()+z).getType().isAir()) {
-                player.sendMessage(msg("&cHier ist nicht genug Platz für die Glaskuppel.")); return;
-            }
+        // Compact 1-block display case: dark stepped plinth and thin cyan-tinted glass frame.
+        Location plinth = base.clone().add(0, 0.10, 0);
+        spawnCasePart(world, plinth, Material.POLISHED_BLACKSTONE, 0.98f, 0.20f, 0.98f);
+        spawnCasePart(world, base.clone().add(0, 0.215, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.92f, 0.08f, 0.92f);
+        Material glass = Material.LIGHT_BLUE_STAINED_GLASS;
+        float bar = 0.045f;
+        double low = 0.29, high = 0.94;
+        for (double x : new double[]{-0.46, 0.46}) for (double z : new double[]{-0.46, 0.46})
+            spawnCasePart(world, base.clone().add(x, (low + high) / 2, z), glass, bar, (float)(high-low), bar);
+        for (double y : new double[]{low, high}) {
+            spawnCasePart(world, base.clone().add(0, y, -0.46), glass, 0.92f, bar, bar);
+            spawnCasePart(world, base.clone().add(0, y, 0.46), glass, 0.92f, bar, bar);
+            spawnCasePart(world, base.clone().add(-0.46, y, 0), glass, bar, bar, 0.92f);
+            spawnCasePart(world, base.clone().add(0.46, y, 0), glass, bar, bar, 0.92f);
         }
-        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) {
-            world.getBlockAt(base.getX()+x,base.getY(),base.getZ()+z).setType(Material.POLISHED_BLACKSTONE,false);
-            for (int y=1; y<=3; y++) {
-                if (Math.abs(x)==1 || Math.abs(z)==1 || y==3)
-                    world.getBlockAt(base.getX()+x,base.getY()+y,base.getZ()+z).setType(Material.GLASS,false);
-            }
-        }
-        Location center = new Location(world,base.getX()+0.5,base.getY()+1.15,base.getZ()+0.5);
-        ArmorStand anchor = world.spawn(center,ArmorStand.class,stand -> {
+        ArmorStand anchor = world.spawn(base.clone().add(0, 0.28, 0), ArmorStand.class, stand -> {
             stand.setInvisible(true); stand.setMarker(true); stand.setGravity(false); stand.setInvulnerable(true);
             stand.setPersistent(true);
-            stand.getPersistentDataContainer().set(domeAnchorKey,PersistentDataType.BYTE,(byte)1);
+            stand.getPersistentDataContainer().set(domeAnchorKey, PersistentDataType.BYTE, (byte) 1);
+            stand.getPersistentDataContainer().set(domeOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
         });
-        ItemDisplay display = world.spawn(center.clone().add(0,0.9,0),ItemDisplay.class,entity -> {
-            entity.setItemStack(new ItemStack(Material.AIR));
-            entity.setBillboard(Display.Billboard.FIXED);
-            entity.setPersistent(true);
-            entity.getPersistentDataContainer().set(domeDisplayKey,PersistentDataType.BYTE,(byte)1);
+        ItemDisplay itemDisplay = world.spawn(base.clone().add(0, 0.60, 0), ItemDisplay.class, display -> {
+            display.setItemStack(new ItemStack(Material.AIR));
+            display.setBillboard(Display.Billboard.FIXED);
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            display.setTransformation(new org.bukkit.util.Transformation(new Vector3f(-0.18f, -0.18f, -0.18f),
+                    new AxisAngle4f(0, 0, 1, 0), new Vector3f(0.36f, 0.36f, 0.36f),
+                    new AxisAngle4f(0, 1, 0, 0)));
+            display.setPersistent(true);
+            display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
         });
-        anchor.addPassenger(display);
+        anchor.addPassenger(itemDisplay);
         player.getInventory().getItemInMainHand().subtract(1);
-        player.sendMessage(msg("&aGlaskuppel platziert! Rechtsklick mit einem Special-Bundle, um es einzusetzen."));
+        player.sendMessage(msg("&aDisplayCase platziert. Rechtsklick mit einem Special-Bundle zum Ausstellen."));
     }
 
     private void insertBundle(Player player, ArmorStand anchor, ItemStack bundle) {
-        String raw=bundle.getItemMeta().getPersistentDataContainer().get(bundleKey,PersistentDataType.STRING);
-        Sin sin=raw==null?null:Sin.parse(raw);
-        if (sin==null) return;
-        ItemDisplay display=anchor.getWorld().getNearbyEntities(anchor.getLocation(),2,2,2).stream()
-                .filter(entity -> entity instanceof ItemDisplay).map(entity -> (ItemDisplay)entity)
-                .filter(entity -> entity.getPersistentDataContainer().has(domeDisplayKey,PersistentDataType.BYTE))
-                .findFirst().orElse(null);
-        if (display==null) return;
-        if (display.getItemStack()!=null && display.getItemStack().getType()!=Material.AIR) {
-            player.sendMessage(msg("&cIn dieser Glaskuppel ist bereits ein Bundle.")); return;
+        String raw = bundle.getItemMeta().getPersistentDataContainer().get(bundleKey, PersistentDataType.STRING);
+        Sin sin = raw == null ? null : Sin.parse(raw);
+        if (sin == null) return;
+        ItemDisplay display = domeItemDisplay(anchor);
+        if (display == null) return;
+        if (display.getItemStack() != null && display.getItemStack().getType() != Material.AIR) {
+            player.sendMessage(msg("&cIn dieser DisplayCase ist bereits ein Bundle.")); return;
         }
         display.setItemStack(bundle.clone());
         display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
         bundle.subtract(1);
-        player.playSound(anchor.getLocation(),Sound.BLOCK_AMETHYST_BLOCK_CHIME,1f,1.25f);
-        player.sendMessage(msg("&d"+sin.english+"-Bundle schwebt jetzt in der Glaskuppel."));
-        Bukkit.getScheduler().runTaskTimer(this,task -> {
-            if (!display.isValid() || display.getItemStack()==null || display.getItemStack().getType()==Material.AIR) {
+        player.playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.25f);
+        player.sendMessage(msg("&d" + sin.english + "-Bundle wird jetzt ausgestellt."));
+        Bukkit.getScheduler().runTaskTimer(this, task -> {
+            if (!display.isValid() || display.getItemStack() == null || display.getItemStack().getType() == Material.AIR) {
                 task.cancel(); return;
             }
-            display.setRotation(display.getLocation().getYaw()+3f,0f);
-        },1L,1L);
+            display.setRotation(display.getLocation().getYaw() + 2.0f, 0f);
+        }, 1L, 1L);
+    }
+
+    private void takeBundle(Player player, ArmorStand anchor) {
+        ItemDisplay display = domeItemDisplay(anchor);
+        if (display == null || display.getItemStack() == null || display.getItemStack().getType() == Material.AIR) {
+            player.sendMessage(msg("&7Die DisplayCase ist leer.")); return;
+        }
+        ItemStack item = display.getItemStack().clone();
+        display.setItemStack(new ItemStack(Material.AIR));
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
+        leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        player.playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.8f);
+        player.sendMessage(msg("&aBundle aus der DisplayCase genommen."));
+    }
+
+    private void removeDome(ArmorStand anchor, boolean returnToOwner) {
+        UUID owner = domeOwner(anchor);
+        ItemDisplay item = domeItemDisplay(anchor);
+        if (item != null) item.remove();
+        Location center = anchor.getLocation().clone().subtract(0, 0.28, 0);
+        World world = anchor.getWorld();
+        for (Entity entity : new ArrayList<>(world.getNearbyEntities(center, 0.8, 1.2, 0.8))) {
+            if (entity instanceof BlockDisplay part
+                    && part.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE)) part.remove();
+        }
+        anchor.remove();
+        if (returnToOwner && owner != null) {
+            Player player = Bukkit.getPlayer(owner);
+            if (player != null) giveDome(player);
+        }
+    }
+
+    @EventHandler public void onDomeEntityInteract(PlayerInteractAtEntityEvent e) {
+        if (!(e.getRightClicked() instanceof ArmorStand anchor) || !isDomeAnchor(anchor)) return;
+        e.setCancelled(true);
+        Player player = e.getPlayer();
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (player.isSneaking()) {
+            ItemDisplay display = domeItemDisplay(anchor);
+            if (display != null && display.getItemStack() != null && display.getItemStack().getType() != Material.AIR) {
+                takeBundle(player, anchor); return;
+            }
+            removeDome(anchor, false);
+            giveDome(player);
+            player.sendMessage(msg("&aLeere DisplayCase aufgenommen."));
+            return;
+        }
+        if (held.hasItemMeta() && held.getItemMeta().getPersistentDataContainer().has(bundleKey, PersistentDataType.STRING))
+            insertBundle(player, anchor, held);
+        else takeBundle(player, anchor);
     }
 
     @EventHandler public void onInteract(PlayerInteractEvent e) {
@@ -761,8 +876,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String cmd=command.getName().toLowerCase(Locale.ROOT);
-        if (cmd.equals("glaskuppel")) {
-            if (args.length==1) return "give".startsWith(args[0].toLowerCase(Locale.ROOT))?List.of("give"):List.of();
+        if (cmd.equals("glaskuppel") || cmd.equals("glasskuppel")) {
+            if (args.length==1) return List.of("give", "remove").stream().filter(v -> v.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
             if (args.length==2 && args[0].equalsIgnoreCase("give")) {
                 String prefix=args[1].toLowerCase(Locale.ROOT);
                 return Bukkit.getOnlinePlayers().stream().map(Player::getName)
