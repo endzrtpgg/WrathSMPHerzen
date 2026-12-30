@@ -11,6 +11,7 @@ import org.bukkit.block.Block;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -507,6 +508,9 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             display.setPersistent(true);
             display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
         });
+        // Invisible barrier blocks provide real player collision; display entities alone are non-solid.
+        target.setType(Material.BARRIER, false);
+        target.getRelative(BlockFace.UP).setType(Material.BARRIER, false);
         player.getInventory().getItemInMainHand().subtract(1);
         player.sendMessage(msg("&aDisplayCase platziert. Rechtsklick mit einem Special-Bundle zum Ausstellen."));
     }
@@ -563,6 +567,11 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             if (entity instanceof BlockDisplay part
                     && part.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE)) part.remove();
         }
+        // Remove the invisible collision column along with the display entities.
+        Block collisionBase = world.getBlockAt(center);
+        if (collisionBase.getType() == Material.BARRIER) collisionBase.setType(Material.AIR, false);
+        Block collisionTop = collisionBase.getRelative(BlockFace.UP);
+        if (collisionTop.getType() == Material.BARRIER) collisionTop.setType(Material.AIR, false);
         anchor.remove();
         if (returnToOwner && owner != null) {
             Player player = Bukkit.getPlayer(owner);
