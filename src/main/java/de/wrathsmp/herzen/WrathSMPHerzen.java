@@ -40,6 +40,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
@@ -55,6 +56,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
     private final Map<UUID, Sin> symbols = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Long> lastAbilityInput = new HashMap<>();
+    private final Map<UUID, BukkitTask> domeMiningTasks = new HashMap<>();
+    private final Map<UUID, Integer> domeMiningTicks = new HashMap<>();
     private final Set<UUID> hiddenPlayers = new HashSet<>();
     private File dataFile;
     private YamlConfiguration data;
@@ -593,33 +596,54 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                 5.0, 0.45, entity -> entity instanceof BlockDisplay
                         && entity.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE));
         if (hit == null || hit.getHitEntity() == null) return;
+        event.setCancelled(true);
+        UUID id = player.getUniqueId();
+        if (domeMiningTasks.containsKey(id)) return;
         Location hitAt = hit.getHitEntity().getLocation();
         ArmorStand anchor = hitAt.getWorld().getNearbyEntities(hitAt, 1.8, 1.8, 1.8).stream()
-                .filter(entity -> entity instanceof ArmorStand)
-                .map(entity -> (ArmorStand) entity)
+                .filter(entity -> entity instanceof ArmorStand).map(entity -> (ArmorStand) entity)
                 .filter(this::isDomeAnchor).findFirst().orElse(null);
         if (anchor == null) return;
-        event.setCancelled(true);
-        ItemStack tool = player.getInventory().getItemInMainHand();
-        boolean properPickaxe = tool.getType() == Material.DIAMOND_PICKAXE
-                || tool.getType() == Material.NETHERITE_PICKAXE;
-        ItemDisplay displayed = domeItemDisplay(anchor);
-        ItemStack bundle = displayed == null || displayed.getItemStack() == null
-                || displayed.getItemStack().getType() == Material.AIR ? null : displayed.getItemStack().clone();
-        if (properPickaxe) {
-            removeDome(anchor, false);
-            giveDome(player);
-            if (bundle != null) {
-                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(bundle);
-                leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        UUID anchorId = anchor.getUniqueId();
+        domeMiningTicks.put(id, 0);
+        player.sendMessage(msg("&eDu baust die DisplayCase ab..."));
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(this, () -> {
+            if (!player.isOnline() || !anchor.isValid() || !anchor.getUniqueId().equals(anchorId)) {
+                BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
+                if (running != null) running.cancel(); return;
             }
-            player.sendMessage(msg("&aDisplayCase abgebaut. Case und ausgestelltes Bundle zurückerhalten."));
-            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.9f);
-        } else {
+            var currentHit = player.getWorld().rayTraceEntities(player.getEyeLocation(), player.getEyeLocation().getDirection(),
+                    5.0, 0.45, entity -> entity instanceof BlockDisplay
+                            && entity.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE));
+            if (currentHit == null || currentHit.getHitEntity() == null
+                    || !currentHit.getHitEntity().getWorld().equals(anchor.getWorld())
+                    || currentHit.getHitEntity().getLocation().distanceSquared(anchor.getLocation()) > 4.0) {
+                BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
+                if (running != null) running.cancel();
+                player.sendMessage(msg("&cAbbau abgebrochen.")); return;
+            }
+            int ticks = domeMiningTicks.merge(id, 1, Integer::sum);
+            player.sendActionBar(Component.text("DisplayCase abbauen: " + Math.min(100, ticks * 100 / 190) + "%", NamedTextColor.GOLD));
+            if (ticks < 190) return;
+            BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
+            if (running != null) running.cancel();
+            ItemStack tool = player.getInventory().getItemInMainHand();
+            boolean properPickaxe = tool.getType() == Material.DIAMOND_PICKAXE || tool.getType() == Material.NETHERITE_PICKAXE;
+            ItemDisplay displayed = domeItemDisplay(anchor);
+            ItemStack bundle = displayed == null || displayed.getItemStack() == null || displayed.getItemStack().getType() == Material.AIR
+                    ? null : displayed.getItemStack().clone();
             removeDome(anchor, false);
-            player.sendMessage(msg("&cDie DisplayCase ist zerbrochen. Nur eine Diamant- oder Netherite-Spitzhacke baut sie sicher ab."));
-            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.7f);
-        }
+            if (properPickaxe) {
+                giveDome(player);
+                if (bundle != null) {
+                    Map<Integer, ItemStack> leftovers = player.getInventory().addItem(bundle);
+                    leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                }
+                player.sendMessage(msg("&aDisplayCase abgebaut. Case und ausgestelltes Bundle zurückerhalten."));
+            } else player.sendMessage(msg("&cDie DisplayCase ist zerbrochen. Nur eine Diamant- oder Netherite-Spitzhacke baut sie sicher ab."));
+            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.9f);
+        }, 1L, 1L);
+        domeMiningTasks.put(id, task);
     }
 
     @EventHandler public void onDomeEntityInteract(PlayerInteractAtEntityEvent e) {
