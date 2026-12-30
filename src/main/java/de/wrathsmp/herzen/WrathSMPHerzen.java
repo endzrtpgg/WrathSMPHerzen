@@ -373,17 +373,18 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         meta.lore(List.of(Component.text("Platziere eine DisplayCase.", NamedTextColor.GRAY),
                 Component.text("Rechtsklick: Special-Bundle einsetzen/entnehmen.", NamedTextColor.GRAY),
                 Component.text("Schleichen + Rechtsklick: leere Case aufnehmen.", NamedTextColor.GRAY)));
+        meta.setItemModel(NamespacedKey.fromString("wrathsmp:display_case"));
         meta.getPersistentDataContainer().set(domeItemKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
     }
 
     private void glassDomeCommand(CommandSender sender, String[] args) {
-        if (args.length != 2 || !(args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))) {
-            sender.sendMessage(msg("&c/glasskuppel <give|remove> <spieler|@a>")); return;
+        if ((args.length < 1 || args.length > 2) || !(args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))) {
+            sender.sendMessage(msg("&c/glasskuppel <give|remove> [spieler|@a]")); return;
         }
         boolean remove = args[0].equalsIgnoreCase("remove");
-        if (args[1].equalsIgnoreCase("@a")) {
+        if (args.length == 1 || args[1].equalsIgnoreCase("@a")) {
             if (!remove) {
                 for (Player target : Bukkit.getOnlinePlayers()) giveDome(target);
                 sender.sendMessage(msg("&aJeder Online-Spieler hat eine DisplayCase erhalten."));
@@ -558,7 +559,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         if (item != null) item.remove();
         Location center = anchor.getLocation().clone().subtract(0, 0.28, 0);
         World world = anchor.getWorld();
-        for (Entity entity : new ArrayList<>(world.getNearbyEntities(center, 0.8, 1.2, 0.8))) {
+        for (Entity entity : new ArrayList<>(world.getNearbyEntities(center, 1.5, 2.0, 1.5))) {
             if (entity instanceof BlockDisplay part
                     && part.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE)) part.remove();
         }
