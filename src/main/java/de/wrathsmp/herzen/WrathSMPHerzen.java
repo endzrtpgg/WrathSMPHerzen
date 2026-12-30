@@ -478,6 +478,14 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             spawnCasePart(world, base.clone().add(-0.46, y, 0), glass, bar, bar, 0.92f);
             spawnCasePart(world, base.clone().add(0.46, y, 0), glass, bar, bar, 0.92f);
         }
+        // Transparent glass sheets fill the four walls and roof, matching the reference display cube.
+        spawnCasePart(world, base.clone().add(0, 0.615, -0.445), glass, 0.86f, 0.61f, 0.018f);
+        spawnCasePart(world, base.clone().add(0, 0.615, 0.445), glass, 0.86f, 0.61f, 0.018f);
+        spawnCasePart(world, base.clone().add(-0.445, 0.615, 0), glass, 0.018f, 0.61f, 0.86f);
+        spawnCasePart(world, base.clone().add(0.445, 0.615, 0), glass, 0.018f, 0.61f, 0.86f);
+        spawnCasePart(world, base.clone().add(0, 0.945, 0), glass, 0.86f, 0.018f, 0.86f);
+        spawnCasePart(world, base.clone().add(0, 0.99, 0), Material.POLISHED_BLACKSTONE, 0.22f, 0.06f, 0.22f);
+        spawnCasePart(world, base.clone().add(0, 1.035, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.14f, 0.03f, 0.14f);
         ArmorStand anchor = world.spawn(base.clone().add(0, 0.28, 0), ArmorStand.class, stand -> {
             stand.setInvisible(true); stand.setMarker(false); stand.setSmall(true); stand.setCollidable(false); stand.setGravity(false); stand.setInvulnerable(true);
             stand.setPersistent(true);
@@ -547,7 +555,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         anchor.remove();
         if (returnToOwner && owner != null) {
             Player player = Bukkit.getPlayer(owner);
-            if (player != null) giveDome(player);
+            if (player != null) {
+                if (item != null && item.getItemStack() != null && item.getItemStack().getType() != Material.AIR) {
+                    Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item.getItemStack().clone());
+                    leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+                }
+                giveDome(player);
+            }
         }
     }
 
