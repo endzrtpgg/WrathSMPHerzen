@@ -471,7 +471,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             }
         }
 
-        Player p=e.getPlayer();
         ItemStack held=p.getInventory().getItemInMainHand();
         Sin activeSymbol=symbols.get(p.getUniqueId());
         if(activeSymbol!=null) {
