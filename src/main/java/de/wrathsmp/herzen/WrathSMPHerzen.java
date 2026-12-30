@@ -509,6 +509,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                     new AxisAngle4f(0, 0, 1, 0), new Vector3f(0.72f, 0.72f, 0.72f),
                     new AxisAngle4f(0, 1, 0, 0)));
             display.setPersistent(true);
+            // Register the floating item display so insert/take logic can find it.
             display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
         });
         // Invisible barrier blocks provide real player collision; display entities alone are non-solid.
