@@ -26,8 +26,9 @@ commands:
     usage: /unban <player|all>
     permission: wrathsmp.herzen.admin
   glaskuppel:
-    description: Give a placeable glass display dome
-    usage: /GlasKuppel give <player>
+    aliases: [glasskuppel]
+    description: Give or remove a placeable DisplayCase
+    usage: /glasskuppel <give|remove> <player|@a>
     permission: wrathsmp.herzen.admin
 permissions:
   wrathsmp.herzen.admin:
