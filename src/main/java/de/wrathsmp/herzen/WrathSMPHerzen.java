@@ -466,8 +466,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         Location plinth = base.clone().add(0, 0.10, 0);
         spawnCasePart(world, plinth, Material.POLISHED_BLACKSTONE, 0.98f, 0.20f, 0.98f);
         spawnCasePart(world, base.clone().add(0, 0.215, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.92f, 0.08f, 0.92f);
-        Material glass = Material.LIGHT_BLUE_STAINED_GLASS;
-        float bar = 0.045f;
+        Material glass = Material.GLASS;
+        float bar = 0.018f;
         double low = 0.29, high = 0.94;
         for (double x : new double[]{-0.46, 0.46}) for (double z : new double[]{-0.46, 0.46})
             spawnCasePart(world, base.clone().add(x, (low + high) / 2, z), glass, bar, (float)(high-low), bar);
@@ -478,13 +478,13 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             spawnCasePart(world, base.clone().add(0.46, y, 0), glass, bar, bar, 0.92f);
         }
         // Transparent glass sheets fill the four walls and roof, matching the reference display cube.
-        spawnCasePart(world, base.clone().add(0, 0.615, -0.445), glass, 0.86f, 0.61f, 0.018f);
+        spawnCasePart(world, base.clone().add(0, 0.615, -0.445), glass, 0.89f, 0.61f, 0.006f);
         spawnCasePart(world, base.clone().add(0, 0.615, 0.445), glass, 0.86f, 0.61f, 0.018f);
-        spawnCasePart(world, base.clone().add(-0.445, 0.615, 0), glass, 0.018f, 0.61f, 0.86f);
+        spawnCasePart(world, base.clone().add(-0.445, 0.615, 0), glass, 0.006f, 0.61f, 0.89f);
         spawnCasePart(world, base.clone().add(0.445, 0.615, 0), glass, 0.018f, 0.61f, 0.86f);
-        spawnCasePart(world, base.clone().add(0, 0.945, 0), glass, 0.86f, 0.018f, 0.86f);
-        spawnCasePart(world, base.clone().add(0, 0.99, 0), Material.POLISHED_BLACKSTONE, 0.22f, 0.06f, 0.22f);
-        spawnCasePart(world, base.clone().add(0, 1.035, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.14f, 0.03f, 0.14f);
+        spawnCasePart(world, base.clone().add(0, 0.945, 0), glass, 0.89f, 0.006f, 0.89f);
+        spawnCasePart(world, base.clone().add(0, 0.985, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.24f, 0.055f, 0.24f);
+        spawnCasePart(world, base.clone().add(0, 1.025, 0), Material.POLISHED_BLACKSTONE_BUTTON, 0.11f, 0.025f, 0.11f);
         ArmorStand anchor = world.spawn(base.clone().add(0, 0.28, 0), ArmorStand.class, stand -> {
             stand.setInvisible(true); stand.setMarker(false); stand.setSmall(true); stand.setCollidable(false); stand.setGravity(false); stand.setInvulnerable(true);
             stand.setPersistent(true);
@@ -501,7 +501,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             display.setPersistent(true);
             display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
         });
-        anchor.addPassenger(itemDisplay);
         player.getInventory().getItemInMainHand().subtract(1);
         player.sendMessage(msg("&aDisplayCase platziert. Rechtsklick mit einem Special-Bundle zum Ausstellen."));
     }
@@ -520,11 +519,17 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         bundle.subtract(1);
         player.playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.25f);
         player.sendMessage(msg("&d" + sin.english + "-Bundle wird jetzt ausgestellt."));
+        final Location center = anchor.getLocation().clone().add(0, 0.32, 0);
+        final float[] yaw = {0.0f};
         Bukkit.getScheduler().runTaskTimer(this, task -> {
-            if (!display.isValid() || display.getItemStack() == null || display.getItemStack().getType() == Material.AIR) {
+            if (!display.isValid() || !anchor.isValid()
+                    || display.getItemStack() == null || display.getItemStack().getType() == Material.AIR) {
                 task.cancel(); return;
             }
-            display.setRotation(display.getLocation().getYaw() + 2.0f, 0f);
+            yaw[0] = (yaw[0] + 2.0f) % 360.0f;
+            double bob = Math.sin(System.currentTimeMillis() / 450.0) * 0.025;
+            display.teleport(center.clone().add(0, bob, 0));
+            display.setRotation(yaw[0], 0.0f);
         }, 1L, 1L);
     }
 
