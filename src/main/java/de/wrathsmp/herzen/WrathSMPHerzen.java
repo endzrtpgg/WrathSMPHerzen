@@ -631,7 +631,24 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                 return;
             }
             int ticks = domeMiningTicks.merge(id, 1, Integer::sum);
+            // Visible mining feedback without the vanilla crack/progress overlay.
+            if (ticks % 5 == 0) {
+                Location fx = anchor.getLocation().clone().add(0, 0.48, 0);
+                World w = anchor.getWorld();
+                w.spawnParticle(Particle.BLOCK, fx, 5, 0.38, 0.42, 0.38, 0.02,
+                        Material.GLASS.createBlockData());
+                w.spawnParticle(Particle.BLOCK, fx.clone().add(0, -0.18, 0), 3, 0.32, 0.08, 0.32, 0.01,
+                        Material.POLISHED_BLACKSTONE.createBlockData());
+                w.spawnParticle(Particle.CRIT, fx, 2, 0.28, 0.3, 0.28, 0.03);
+                if (ticks % 20 == 0) player.playSound(fx, Sound.BLOCK_GLASS_HIT, 0.35f, 0.8f + (ticks % 60) / 100f);
+            }
             if (ticks < 190) return;
+            Location breakFx = anchor.getLocation().clone().add(0, 0.55, 0);
+            anchor.getWorld().spawnParticle(Particle.BLOCK, breakFx, 55, 0.55, 0.55, 0.55, 0.08,
+                    Material.GLASS.createBlockData());
+            anchor.getWorld().spawnParticle(Particle.BLOCK, breakFx.clone().add(0, -0.25, 0), 24, 0.48, 0.12, 0.48, 0.06,
+                    Material.POLISHED_BLACKSTONE.createBlockData());
+            anchor.getWorld().playSound(breakFx, Sound.BLOCK_GLASS_BREAK, 0.8f, 0.9f);
             BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
             if (running != null) running.cancel();
             ItemStack tool = player.getInventory().getItemInMainHand();
@@ -647,7 +664,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                     leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
                 }
             }
-            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.9f);
         }, 1L, 1L);
         domeMiningTasks.put(id, task);
     }
