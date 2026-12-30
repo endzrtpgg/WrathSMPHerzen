@@ -585,7 +585,9 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         }
     }
 
-    @EventHandler public void onDisplayCaseSwing(PlayerAnimationEvent event) {
+    @EventHandler public void onDisplayCaseMine(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Player player = event.getPlayer();
         var hit = player.getWorld().rayTraceEntities(player.getEyeLocation(), player.getEyeLocation().getDirection(),
                 5.0, 0.45, entity -> entity instanceof BlockDisplay
