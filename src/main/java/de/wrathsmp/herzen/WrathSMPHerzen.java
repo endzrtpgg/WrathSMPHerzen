@@ -515,7 +515,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         target.setType(Material.BARRIER, false);
         target.getRelative(BlockFace.UP).setType(Material.BARRIER, false);
         player.getInventory().getItemInMainHand().subtract(1);
-        player.sendMessage(msg("&aDisplayCase platziert. Rechtsklick mit einem Special-Bundle zum Ausstellen."));
     }
 
     private void insertBundle(Player player, ArmorStand anchor, ItemStack bundle) {
@@ -564,17 +563,22 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         UUID owner = domeOwner(anchor);
         ItemDisplay item = domeItemDisplay(anchor);
         if (item != null) item.remove();
-        Location center = anchor.getLocation().clone().subtract(0, 0.28, 0);
+        Location center = anchor.getLocation().clone();
         World world = anchor.getWorld();
         for (Entity entity : new ArrayList<>(world.getNearbyEntities(center, 1.5, 2.0, 1.5))) {
             if (entity instanceof BlockDisplay part
                     && part.getPersistentDataContainer().has(domeDisplayKey, PersistentDataType.BYTE)) part.remove();
         }
         // Remove the invisible collision column along with the display entities.
-        Block collisionBase = world.getBlockAt(center);
-        if (collisionBase.getType() == Material.BARRIER) collisionBase.setType(Material.AIR, false);
+        Block collisionBase = world.getBlockAt(center.getBlockX(), center.getBlockY(), center.getBlockZ());
+        if (collisionBase.getType() == Material.BARRIER) collisionBase.setType(Material.AIR);
         Block collisionTop = collisionBase.getRelative(BlockFace.UP);
-        if (collisionTop.getType() == Material.BARRIER) collisionTop.setType(Material.AIR, false);
+        if (collisionTop.getType() == Material.BARRIER) collisionTop.setType(Material.AIR);
+        // Flush client block updates so removed invisible collision blocks cannot remain as ghost blocks.
+        world.getPlayers().forEach(viewer -> {
+            viewer.sendBlockChange(collisionBase.getLocation(), collisionBase.getBlockData());
+            viewer.sendBlockChange(collisionTop.getLocation(), collisionTop.getBlockData());
+        });
         anchor.remove();
         if (returnToOwner && owner != null) {
             Player player = Bukkit.getPlayer(owner);
@@ -606,7 +610,6 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         if (anchor == null) return;
         UUID anchorId = anchor.getUniqueId();
         domeMiningTicks.put(id, 0);
-        player.sendMessage(msg("&eDu baust die DisplayCase ab..."));
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(this, () -> {
             if (!player.isOnline() || !anchor.isValid() || !anchor.getUniqueId().equals(anchorId)) {
                 BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
@@ -620,10 +623,9 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                     || currentHit.getHitEntity().getLocation().distanceSquared(anchor.getLocation()) > 4.0) {
                 BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
                 if (running != null) running.cancel();
-                player.sendMessage(msg("&cAbbau abgebrochen.")); return;
+                return;
             }
             int ticks = domeMiningTicks.merge(id, 1, Integer::sum);
-            player.sendActionBar(Component.text("DisplayCase abbauen: " + Math.min(100, ticks * 100 / 190) + "%", NamedTextColor.GOLD));
             if (ticks < 190) return;
             BukkitTask running = domeMiningTasks.remove(id); domeMiningTicks.remove(id);
             if (running != null) running.cancel();
@@ -639,8 +641,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
                     Map<Integer, ItemStack> leftovers = player.getInventory().addItem(bundle);
                     leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
                 }
-                player.sendMessage(msg("&aDisplayCase abgebaut. Case und ausgestelltes Bundle zurückerhalten."));
-            } else player.sendMessage(msg("&cDie DisplayCase ist zerbrochen. Nur eine Diamant- oder Netherite-Spitzhacke baut sie sicher ab."));
+            }
             player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.9f);
         }, 1L, 1L);
         domeMiningTasks.put(id, task);
