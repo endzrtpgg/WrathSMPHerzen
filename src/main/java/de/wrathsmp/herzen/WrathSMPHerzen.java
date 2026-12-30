@@ -671,9 +671,32 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         if(e.getHand()!=EquipmentSlot.HAND) return;
         Player p=e.getPlayer();
         if (e.getAction()==Action.RIGHT_CLICK_BLOCK && e.getClickedBlock()!=null) {
+            Block clicked = e.getClickedBlock();
             ItemStack heldNow=p.getInventory().getItemInMainHand();
+            // The dome's invisible collision barriers receive block clicks before its
+            // tiny/invisible anchor entity can be targeted. Route those clicks to the case.
+            if (clicked.getType() == Material.BARRIER) {
+                ArmorStand anchor = clicked.getWorld().getNearbyEntities(
+                        clicked.getLocation().add(0.5, 0.5, 0.5), 2.0, 2.0, 2.0).stream()
+                        .filter(entity -> entity instanceof ArmorStand)
+                        .map(entity -> (ArmorStand) entity)
+                        .filter(this::isDomeAnchor)
+                        .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(
+                                clicked.getLocation().add(0.5, 0.5, 0.5))))
+                        .orElse(null);
+                if (anchor != null) {
+                    e.setCancelled(true);
+                    if (heldNow.hasItemMeta()
+                            && heldNow.getItemMeta().getPersistentDataContainer().has(bundleKey, PersistentDataType.STRING)) {
+                        insertBundle(p, anchor, heldNow);
+                    } else {
+                        takeBundle(p, anchor);
+                    }
+                    return;
+                }
+            }
             if (isDomeItem(heldNow)) {
-                e.setCancelled(true); placeGlassDome(p,e.getClickedBlock(),e.getBlockFace()); return;
+                e.setCancelled(true); placeGlassDome(p,clicked,e.getBlockFace()); return;
             }
         }
 
