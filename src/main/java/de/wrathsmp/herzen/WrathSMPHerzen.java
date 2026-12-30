@@ -462,41 +462,45 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
             player.sendMessage(msg("&cHier ist kein Platz für die DisplayCase.")); return;
         }
         World world = player.getWorld();
-        // Compact 1-block display case: dark stepped plinth and thin cyan-tinted glass frame.
-        Location plinth = base.clone().add(0, 0.10, 0);
-        spawnCasePart(world, plinth, Material.POLISHED_BLACKSTONE, 0.98f, 0.20f, 0.98f);
-        spawnCasePart(world, base.clone().add(0, 0.215, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.92f, 0.08f, 0.92f);
+        spawnCasePart(world, base.clone().add(0, 0.105, 0), Material.POLISHED_BLACKSTONE, 1.08f, 0.21f, 1.08f);
+        spawnCasePart(world, base.clone().add(0, 0.235, 0), Material.POLISHED_BLACKSTONE_SLAB, 1.02f, 0.07f, 1.02f);
+        spawnCasePart(world, base.clone().add(0, 0.275, 0), Material.POLISHED_DEEPSLATE, 0.94f, 0.025f, 0.94f);
         Material glass = Material.GLASS;
-        float bar = 0.018f;
-        double low = 0.29, high = 0.94;
-        for (double x : new double[]{-0.46, 0.46}) for (double z : new double[]{-0.46, 0.46})
-            spawnCasePart(world, base.clone().add(x, (low + high) / 2, z), glass, bar, (float)(high-low), bar);
+        float frame = 0.012f;
+        double low = 0.31, high = 1.16;
+        for (double x : new double[]{-0.48, 0.48}) for (double z : new double[]{-0.48, 0.48})
+            spawnCasePart(world, base.clone().add(x, (low + high) / 2, z), glass, frame, (float)(high-low), frame);
         for (double y : new double[]{low, high}) {
-            spawnCasePart(world, base.clone().add(0, y, -0.46), glass, 0.92f, bar, bar);
-            spawnCasePart(world, base.clone().add(0, y, 0.46), glass, 0.92f, bar, bar);
-            spawnCasePart(world, base.clone().add(-0.46, y, 0), glass, bar, bar, 0.92f);
-            spawnCasePart(world, base.clone().add(0.46, y, 0), glass, bar, bar, 0.92f);
+            spawnCasePart(world, base.clone().add(0, y, -0.48), glass, 0.96f, frame, frame);
+            spawnCasePart(world, base.clone().add(0, y, 0.48), glass, 0.96f, frame, frame);
+            spawnCasePart(world, base.clone().add(-0.48, y, 0), glass, frame, frame, 0.96f);
+            spawnCasePart(world, base.clone().add(0.48, y, 0), glass, frame, frame, 0.96f);
         }
-        // Transparent glass sheets fill the four walls and roof, matching the reference display cube.
-        spawnCasePart(world, base.clone().add(0, 0.615, -0.445), glass, 0.89f, 0.61f, 0.006f);
-        spawnCasePart(world, base.clone().add(0, 0.615, 0.445), glass, 0.86f, 0.61f, 0.018f);
-        spawnCasePart(world, base.clone().add(-0.445, 0.615, 0), glass, 0.006f, 0.61f, 0.89f);
-        spawnCasePart(world, base.clone().add(0.445, 0.615, 0), glass, 0.018f, 0.61f, 0.86f);
-        spawnCasePart(world, base.clone().add(0, 0.945, 0), glass, 0.89f, 0.006f, 0.89f);
-        spawnCasePart(world, base.clone().add(0, 0.985, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.24f, 0.055f, 0.24f);
-        spawnCasePart(world, base.clone().add(0, 1.025, 0), Material.POLISHED_BLACKSTONE_BUTTON, 0.11f, 0.025f, 0.11f);
+        float panel = 0.004f;
+        float wallHeight = (float)(high - low - 0.025);
+        double wallY = (low + high) / 2;
+        spawnCasePart(world, base.clone().add(0, wallY, -0.475), glass, 0.94f, wallHeight, panel);
+        spawnCasePart(world, base.clone().add(0, wallY, 0.475), glass, 0.94f, wallHeight, panel);
+        spawnCasePart(world, base.clone().add(-0.475, wallY, 0), glass, panel, wallHeight, 0.94f);
+        spawnCasePart(world, base.clone().add(0.475, wallY, 0), glass, panel, wallHeight, 0.94f);
+        spawnCasePart(world, base.clone().add(0, high, 0), glass, 0.96f, panel, 0.96f);
+        spawnCasePart(world, base.clone().add(0, 1.205, 0), Material.POLISHED_BLACKSTONE, 0.34f, 0.07f, 0.34f);
+        spawnCasePart(world, base.clone().add(0, 1.255, 0), Material.POLISHED_BLACKSTONE_SLAB, 0.25f, 0.045f, 0.25f);
+        spawnCasePart(world, base.clone().add(0, 1.292, 0), Material.POLISHED_BLACKSTONE_BUTTON, 0.18f, 0.035f, 0.18f);
+        for (double x : new double[]{-0.16, -0.055, 0.055, 0.16})
+            spawnCasePart(world, base.clone().add(x, 1.205, 0.37), Material.LIGHT_GRAY_STAINED_GLASS, 0.055f, 0.012f, 0.055f);
         ArmorStand anchor = world.spawn(base.clone().add(0, 0.28, 0), ArmorStand.class, stand -> {
-            stand.setInvisible(true); stand.setMarker(false); stand.setSmall(true); stand.setCollidable(false); stand.setGravity(false); stand.setInvulnerable(true);
-            stand.setPersistent(true);
+            stand.setInvisible(true); stand.setMarker(false); stand.setSmall(true); stand.setCollidable(false);
+            stand.setGravity(false); stand.setInvulnerable(true); stand.setPersistent(true);
             stand.getPersistentDataContainer().set(domeAnchorKey, PersistentDataType.BYTE, (byte) 1);
             stand.getPersistentDataContainer().set(domeOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
         });
-        ItemDisplay itemDisplay = world.spawn(base.clone().add(0, 0.60, 0), ItemDisplay.class, display -> {
+        world.spawn(base.clone().add(0, 0.735, 0), ItemDisplay.class, display -> {
             display.setItemStack(new ItemStack(Material.AIR));
             display.setBillboard(Display.Billboard.FIXED);
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            display.setTransformation(new org.bukkit.util.Transformation(new Vector3f(-0.18f, -0.18f, -0.18f),
-                    new AxisAngle4f(0, 0, 1, 0), new Vector3f(0.36f, 0.36f, 0.36f),
+            display.setTransformation(new org.bukkit.util.Transformation(new Vector3f(0, 0, 0),
+                    new AxisAngle4f(0, 0, 1, 0), new Vector3f(0.72f, 0.72f, 0.72f),
                     new AxisAngle4f(0, 1, 0, 0)));
             display.setPersistent(true);
             display.getPersistentDataContainer().set(domeDisplayKey, PersistentDataType.BYTE, (byte) 1);
@@ -519,15 +523,16 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         bundle.subtract(1);
         player.playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.25f);
         player.sendMessage(msg("&d" + sin.english + "-Bundle wird jetzt ausgestellt."));
-        final Location center = anchor.getLocation().clone().add(0, 0.32, 0);
+        final Location center = display.getLocation().clone();
         final float[] yaw = {0.0f};
+        final long started = System.currentTimeMillis();
         Bukkit.getScheduler().runTaskTimer(this, task -> {
             if (!display.isValid() || !anchor.isValid()
                     || display.getItemStack() == null || display.getItemStack().getType() == Material.AIR) {
                 task.cancel(); return;
             }
-            yaw[0] = (yaw[0] + 2.0f) % 360.0f;
-            double bob = Math.sin(System.currentTimeMillis() / 450.0) * 0.025;
+            yaw[0] = (yaw[0] + 1.5f) % 360.0f;
+            double bob = Math.sin((System.currentTimeMillis() - started) / 650.0) * 0.018;
             display.teleport(center.clone().add(0, bob, 0));
             display.setRotation(yaw[0], 0.0f);
         }, 1L, 1L);
