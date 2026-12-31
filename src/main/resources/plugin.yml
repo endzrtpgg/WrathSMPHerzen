@@ -2,6 +2,7 @@ name: WrathSMPHerzen
 version: 2.0.0
 main: de.wrathsmp.herzen.WrathSMPHerzen
 api-version: '1.21.11'
+softdepend: [BotArmy]
 author: WrathSMP
 description: Hearts and the seven sins symbol system for WrathSMP
 commands:
