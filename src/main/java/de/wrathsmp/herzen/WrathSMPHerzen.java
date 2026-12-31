@@ -59,6 +59,8 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
     private final Map<UUID, BukkitTask> domeMiningTasks = new HashMap<>();
     private final Map<UUID, Integer> domeMiningTicks = new HashMap<>();
     private final Set<UUID> hiddenPlayers = new HashSet<>();
+    private final Map<UUID, Component> botBaseNames = new HashMap<>();
+    private final Map<UUID, Component> botRenderedNames = new HashMap<>();
     private File dataFile;
     private YamlConfiguration data;
     private NamespacedKey bundleKey, domeItemKey, domeAnchorKey, domeDisplayKey, domeOwnerKey;
@@ -98,6 +100,7 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         Objects.requireNonNull(getCommand("glaskuppel")).setTabCompleter(this);
         loadData();
         getServer().getPluginManager().registerEvents(this, this);
+        startBotArmyNameUpdater();
         for (Player p : Bukkit.getOnlinePlayers()) {
             initialize(p); updateDisplay(p); schedulePack(p);
         }
@@ -187,6 +190,38 @@ public final class WrathSMPHerzen extends JavaPlugin implements Listener, TabCom
         Bukkit.getBanList(BanList.Type.NAME).addBan(name,"Du hast alle Herzen verloren.",null,"WrathSMPHerzen");
         Player p=Bukkit.getPlayerExact(name);
         if(p!=null) p.kick(Component.text("Du hast alle Herzen verloren. Permanent gebannt.",NamedTextColor.RED));
+    }
+
+    private void startBotArmyNameUpdater() {
+        // BotArmy 1.13.x uses named Mannequin entities. Keep the integration optional.
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            if (Bukkit.getPluginManager().getPlugin("BotArmy") == null) return;
+            Set<UUID> seen = new HashSet<>();
+            for (World world : Bukkit.getWorlds()) {
+                for (Entity entity : world.getEntities()) {
+                    if (entity.getType() != EntityType.MANNEQUIN || entity.customName() == null) continue;
+                    UUID id = entity.getUniqueId();
+                    seen.add(id);
+                    Component current = entity.customName();
+                    Component rendered = botRenderedNames.get(id);
+                    if (rendered == null || !rendered.equals(current)) {
+                        // BotArmy changed the bot name: remember its new unmodified name.
+                        botBaseNames.put(id, current);
+                    }
+                    Component base = botBaseNames.getOrDefault(id, current);
+                    Component withHearts = Component.text(RED_GLYPH + " ")
+                            .append(base)
+                            .append(Component.text(" " + RED_GLYPH));
+                    if (!withHearts.equals(current)) {
+                        entity.customName(withHearts);
+                        entity.setCustomNameVisible(true);
+                    }
+                    botRenderedNames.put(id, withHearts);
+                }
+            }
+            botBaseNames.keySet().removeIf(id -> !seen.contains(id));
+            botRenderedNames.keySet().removeIf(id -> !seen.contains(id));
+        }, 20L, 20L);
     }
 
     private void updateDisplay(Player p) {
